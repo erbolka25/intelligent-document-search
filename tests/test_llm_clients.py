@@ -132,3 +132,33 @@ def test_env_file_values_are_loaded(tmp_path):
     s = Settings(_env_file=env)
     assert s.llm_provider == "anthropic" and s.llm_api_key() == "sk-from-file"
     assert "sk-from-file" not in repr(s)
+
+
+def test_openai_records_usage_and_sends_temperature_to_legacy_models():
+    reply = _reply("ok [1]")
+    reply.usage = SimpleNamespace(prompt_tokens=812, completion_tokens=57)
+    client, fake = _openai(model="gpt-4o-mini", result=reply)
+    client.temperature = 0.0
+    client.complete("s", "u")
+    assert fake.kwargs["temperature"] == 0.0
+    assert client.last_usage == {"input_tokens": 812, "output_tokens": 57}
+
+
+def test_openai_reasoning_model_gets_no_temperature():
+    client = build_llm_client("openai", "sk-test", "gpt-6-luna", "low", 10, 1.0, temperature=0.0)
+    assert client.temperature is None
+    client._client = SimpleNamespace(chat=SimpleNamespace(completions=FakeCompletions(_reply("x"))))
+    client.complete("s", "u")
+    assert "temperature" not in client._client.chat.completions.kwargs
+    assert client.last_usage is None  # the reply carried no usage
+
+
+def test_openai_default_sends_no_temperature():
+    client, fake = _openai(model="gpt-4o-mini", result=_reply("ok"))
+    client.complete("s", "u")
+    assert "temperature" not in fake.kwargs
+
+
+def test_build_llm_client_passes_temperature():
+    client = build_llm_client("openai", "sk-test", "gpt-4o-mini", "low", 10, 1.0, temperature=0.0)
+    assert client.temperature == 0.0

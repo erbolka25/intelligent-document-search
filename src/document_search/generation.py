@@ -97,6 +97,10 @@ class LLMError(RuntimeError):
 class BaseLLMClient(ABC):
     provider: str = "unknown"
     model: str = ""
+    # Token usage of the most recent complete() call, as reported by the provider:
+    # {"input_tokens": int, "output_tokens": int}, or None when unknown.
+    last_usage: dict[str, int] | None = None
+    temperature: float | None = None
 
     @abstractmethod
     def complete(self, system: str, user: str) -> str:
@@ -274,6 +278,7 @@ class AnthropicClient(BaseLLMClient):
         effort: str = "low",
         max_tokens: int = 4000,
         timeout_s: float = 60.0,
+        temperature: float | None = None,
     ) -> None:
         import anthropic
 
@@ -282,6 +287,7 @@ class AnthropicClient(BaseLLMClient):
         self.model = model
         self.effort = effort
         self.max_tokens = max_tokens
+        self.temperature = temperature  # None: the provider default
 
     def complete(self, system: str, user: str) -> str:
         anthropic = self._anthropic
@@ -292,6 +298,9 @@ class AnthropicClient(BaseLLMClient):
             "messages": [{"role": "user", "content": user}],
             "output_config": {"effort": self.effort},
         }
+        if self.temperature is not None:
+            kwargs["temperature"] = self.temperature
+        self.last_usage = None
         if self.model in _FALLBACK_MODELS:
             kwargs["betas"] = ["server-side-fallback-2026-07-01"]
             kwargs["fallbacks"] = "default"
@@ -314,6 +323,12 @@ class AnthropicClient(BaseLLMClient):
                 "network", "Cannot reach the Anthropic API (network or timeout)."
             ) from exc
 
+        usage = getattr(response, "usage", None)
+        if usage is not None:
+            self.last_usage = {
+                "input_tokens": usage.input_tokens,
+                "output_tokens": usage.output_tokens,
+            }
         if response.stop_reason == "refusal":
             raise LLMError("refusal", "The model declined to answer this request.")
         text = "".join(b.text for b in response.content if b.type == "text")
@@ -338,6 +353,7 @@ class OpenAIClient(BaseLLMClient):
         effort: str = "low",
         max_tokens: int = 4000,
         timeout_s: float = 60.0,
+        temperature: float | None = None,
     ) -> None:
         import openai
 
@@ -347,6 +363,8 @@ class OpenAIClient(BaseLLMClient):
         self.model = model
         self.effort = effort
         self.max_tokens = max_tokens
+        # Reasoning models only accept the default temperature; None sends none.
+        self.temperature = None if self._supports_reasoning() else temperature
 
     def _supports_reasoning(self) -> bool:
         # The gpt-4 families predate reasoning_effort and reject the parameter.
@@ -365,6 +383,9 @@ class OpenAIClient(BaseLLMClient):
         }
         if self._supports_reasoning():
             kwargs["reasoning_effort"] = self.effort
+        if self.temperature is not None:
+            kwargs["temperature"] = self.temperature
+        self.last_usage = None
         try:
             response = self._client.chat.completions.create(**kwargs)
         except openai.AuthenticationError as exc:
@@ -382,6 +403,12 @@ class OpenAIClient(BaseLLMClient):
         except openai.APIConnectionError as exc:  # includes APITimeoutError
             raise LLMError("network", "Cannot reach the OpenAI API (network or timeout).") from exc
 
+        usage = getattr(response, "usage", None)
+        if usage is not None:
+            self.last_usage = {
+                "input_tokens": usage.prompt_tokens,
+                "output_tokens": usage.completion_tokens,
+            }
         choice = response.choices[0]
         if getattr(choice.message, "refusal", None):
             raise LLMError("refusal", "The model declined to answer this request.")
@@ -398,6 +425,7 @@ def build_llm_client(
     effort: str,
     max_tokens: int,
     timeout_s: float,
+    temperature: float | None = None,
 ) -> BaseLLMClient | None:
     """Create the client for ``provider``; None means retrieval-only mode."""
     clients: dict[str, type[AnthropicClient | OpenAIClient]] = {
@@ -411,5 +439,10 @@ def build_llm_client(
         logger.warning("No API key for provider '%s': /ask runs in retrieval-only mode", provider)
         return None
     return clients[provider](
-        api_key=api_key, model=model, effort=effort, max_tokens=max_tokens, timeout_s=timeout_s
+        api_key=api_key,
+        model=model,
+        effort=effort,
+        max_tokens=max_tokens,
+        timeout_s=timeout_s,
+        temperature=temperature,
     )

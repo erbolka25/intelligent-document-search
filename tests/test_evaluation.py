@@ -4,18 +4,26 @@ import pytest
 
 from document_search.evaluation import (
     DEFAULT_CORPORA,
+    CostTracker,
     EvalCase,
+    answers_markdown,
     benchmark_latency,
+    citations_outside,
     evaluate,
     evaluate_answers,
     evaluate_scenarios,
+    fact_found,
+    literal_facts,
     load_cases,
     load_corpus,
     precision_at_k,
     recall_at_k,
     reciprocal_rank,
+    reply_language,
 )
+from document_search.generation import LLMError
 from document_search.ingestion import Chunk
+from tests.test_generation import FakeLLM
 
 RETRIEVED = ["a", "b", "c", "d"]
 
@@ -129,27 +137,158 @@ def test_evaluate_without_min_score_reports_no_refusals(embedder):
 
 
 def test_evaluate_answers_counts_rag_refusals(embedder):
-    from tests.test_generation import FakeLLM
-
     # Answers every question with a citation, so only empty retrieval can refuse.
     report = evaluate_answers(FakeLLM("Ответ [1]."), embedder, CHUNKS, MIXED_CASES, 3, 0.3)
-    assert report["metrics"] == {"CorrectRefusal": 1.0, "FalseRefusal": 0.0}
-    assert report["not_refused"] == [] and report["falsely_refused"] == []
+    overall = report["overall"]
+    assert (overall["CorrectRefusal"], overall["FalseRefusal"]) == (1.0, 0.0)
+    unanswerable = report["records"][2]
+    assert unanswerable["refusal_kind"] == "retrieval" and not unanswerable["llm_called"]
 
     # A model that never cites anything refuses everything, answerable or not.
     report = evaluate_answers(FakeLLM("Без ссылок."), embedder, CHUNKS, MIXED_CASES, 3, 0.0)
-    assert report["metrics"] == {"CorrectRefusal": 1.0, "FalseRefusal": 1.0}
-    assert len(report["falsely_refused"]) == 2
+    assert (report["overall"]["CorrectRefusal"], report["overall"]["FalseRefusal"]) == (1.0, 1.0)
+    assert [r["refusal_kind"] for r in report["records"]] == ["no_citation"] * 3
 
 
-def test_evaluate_answers_records_llm_errors(embedder):
-    from document_search.generation import LLMError
-    from tests.test_generation import FakeLLM
-
+def test_evaluate_answers_records_llm_errors_and_stops_on_quota(embedder):
     llm = FakeLLM(error=LLMError("quota", "no credits"))
     report = evaluate_answers(llm, embedder, CHUNKS, MIXED_CASES, 3, 0.0)
-    assert [e["error"] for e in report["errors"]] == ["quota"] * 3
-    assert report["metrics"] == {}
+    # A quota error would repeat on every call: the run stops after the first one.
+    assert len(llm.calls) == 1 and "quota" in report["aborted"]
+    assert [r["error"] for r in report["records"]] == ["quota"]
+    assert report["overall"]["errors"] == 1 and report["overall"]["FalseRefusal"] is None
+
+
+def test_evaluate_answers_keeps_going_after_a_transient_error(embedder):
+    llm = FakeLLM(error=LLMError("network", "timeout"))
+    report = evaluate_answers(llm, embedder, CHUNKS, MIXED_CASES, 3, 0.0)
+    assert len(llm.calls) == 3 and report["aborted"] is None
+
+
+def test_literal_facts_keep_numbers_emails_and_corpus_words():
+    facts = [
+        "28 календардык күн",
+        "security@example.kg",
+        "another day off",
+        "yes, at own expense",
+        "refusal: not covered by the documents",
+        "9:00",
+    ]
+    assert literal_facts(facts) == ["28 календардык күн", "security@example.kg", "9:00"]
+
+
+def test_fact_found_normalizes_numbers_case_and_alternatives():
+    assert fact_found("4 500 сом", "Лимит — 4500 сом за ночь [1].")
+    assert fact_found("4 500 сом", "Лимит 4 500 сом [1].")  # no-break space
+    assert fact_found("0312 000 111", "Чалыңыз: 0312000111")
+    assert fact_found("самолёт / учак", "Ошко учак менен барасыз [1].")
+    assert fact_found("Самолёт", "на самолете")  # ё == е
+    assert not fact_found("90 күн", "ар 60 күн сайын")
+
+
+def test_citations_outside_and_reply_language():
+    assert citations_outside("Ответ [1][4]. Ещё [0].", 3) == 2
+    assert citations_outside("Ответ [1][3].", 3) == 0
+    assert reply_language("NO_ANSWER: Документтерде мындай маалымат жок.") == "Kyrgyz"
+    assert reply_language("Отпуск 28 дней [1].") == "Russian"
+
+
+LLM_CASES = [
+    EvalCase("пароль менять 90 дней", {"it.txt#0"}, id="ru-1", facts=["90 дней", "a note"]),
+    # The relevant chunk is not the top hit the fake model cites: a citation miss.
+    EvalCase("отпуск 28 дней", {"hr.txt#1"}, id="ru-2", facts=["35 дней"]),
+    EvalCase(
+        "сырсөздү ар 90 күн сайын алмаштыруу", {"hr_ky.txt#1"}, q_lang="ky", corpus="ky", id="ky-1"
+    ),
+    EvalCase("квантовая хромодинамика", set(), answerable=False, id="none-1"),
+]
+
+
+def test_evaluate_answers_scores_citations_language_and_facts(embedder):
+    # A Russian answer citing [1] and an out-of-range [9] for every question.
+    llm = FakeLLM("Пароль менять каждые 90 дней [1][9].")
+    report = evaluate_answers(llm, embedder, BY_CORPUS, LLM_CASES, 2, 0.0)
+    records = {r["id"]: r for r in report["records"]}
+
+    ru1 = records["ru-1"]
+    assert ru1["cited"] == ["it.txt#0"] and ru1["citation_hit"] is True
+    assert ru1["citations_outside"] == 1
+    assert ru1["literal_facts"] == {"90 дней": True}  # "a note" is not literal
+    assert ru1["language_match"] is True
+    assert "[9]" not in ru1["answer"] and "[9]" in ru1["reply"]
+
+    assert records["ru-2"]["cited"] == ["hr.txt#0"] and records["ru-2"]["citation_hit"] is False
+    assert records["ru-2"]["literal_facts"] == {"35 дней": False}
+    # A Russian reply to a Kyrgyz question.
+    ky = records["ky-1"]
+    assert (ky["expected_language"], ky["answer_language"]) == ("Kyrgyz", "Russian")
+    assert ky["language_match"] is False
+    # Unanswerable but answered: a hallucination; no citation hit or facts are scored.
+    none = records["none-1"]
+    assert not none["refused"] and none["citation_hit"] is None and none["literal_facts"] == {}
+
+    overall = report["overall"]
+    assert overall["CorrectRefusal"] == 0.0 and overall["FalseRefusal"] == 0.0
+    assert records["ky-1"]["cited"] == ["hr_ky.txt#1"]
+    assert overall["CitationHit"] == pytest.approx(2 / 3)
+    assert overall["citations_outside_retrieved"] == 4
+    assert overall["LanguageMatch"] == pytest.approx(3 / 4)
+    assert overall["LiteralFacts"] == 0.5 and overall["literal_facts_checked"] == 2
+    assert set(report["scenarios"]) == {"ru->ru", "ky->ky"}
+    assert report["scenarios"]["ky->ky"]["LanguageMatch"] == 0.0
+
+
+def test_evaluate_answers_no_answer_reply_is_a_refusal_in_the_question_language(embedder):
+    llm = FakeLLM("NO_ANSWER: Документтерде бул тууралуу маалымат жок.")
+    report = evaluate_answers(llm, embedder, BY_CORPUS, LLM_CASES[2:], 2, 0.0)
+    ky, none = report["records"]
+    assert ky["refused"] and ky["refusal_kind"] == "no_answer"
+    assert ky["language_match"] is True and ky["literal_facts"] == {}
+    assert none["refused"] and report["overall"]["CorrectRefusal"] == 1.0
+
+
+class MeteredLLM(FakeLLM):
+    """FakeLLM that reports token usage like a real client."""
+
+    def __init__(self, reply: str, usage: dict | None) -> None:
+        super().__init__(reply)
+        self.usage = usage
+
+    def complete(self, system: str, user: str) -> str:
+        self.last_usage = self.usage
+        return super().complete(system, user)
+
+
+def test_evaluate_answers_tracks_cost_and_stops_at_the_cap(embedder):
+    llm = MeteredLLM("Ответ [1].", {"input_tokens": 400_000, "output_tokens": 10_000})
+    cost = CostTracker(price_in=0.15, price_out=0.60, max_cost=0.10)
+    logged = []
+    report = evaluate_answers(
+        llm, embedder, BY_CORPUS, LLM_CASES[:3], 2, 0.0, cost=cost, log=logged.append
+    )
+    # Each call costs $0.06 + $0.006 = $0.066: the cap is passed after the 2nd call.
+    assert len(llm.calls) == 2 and "cap" in report["aborted"]
+    assert report["cost"]["usd"] == pytest.approx(0.132)
+    assert report["cost"]["input_tokens"] == 800_000
+    assert report["records"][0]["input_tokens"] == 400_000
+    assert report["overall"]["output_tokens"] == 20_000
+    assert "cumulative $0.1320" in logged[-1]
+
+
+def test_cost_tracker_estimates_missing_usage_conservatively():
+    cost = CostTracker(price_in=1.0, price_out=1.0, max_cost=1.0)
+    cost.add(None, prompt_chars=3000, reply_chars=400)
+    assert (cost.input_tokens, cost.output_tokens, cost.estimated_calls) == (1500, 200, 1)
+
+
+def test_answers_markdown_has_one_section_per_case(embedder):
+    llm = FakeLLM("Ответ 90 дней [1].")
+    report = evaluate_answers(llm, embedder, BY_CORPUS, LLM_CASES, 2, 0.0)
+    text = answers_markdown(report)
+    for case in LLM_CASES:
+        assert f"## {case.id} ({case.scenario})" in text
+    assert "> Ответ 90 дней [1]." in text and "`it.txt#0` (relevant)" in text
+    assert "**Language:** question Kyrgyz, answer Russian → match **NO**" in text
 
 
 def test_benchmark_latency_runs():
@@ -378,3 +517,59 @@ def test_cli_runs_with_model_and_prefix_overrides(tmp_path, monkeypatch, embedde
     assert scenarios["ky->ru"]["unanswerable"] == 1 and scenarios["ky->ky"]["unanswerable"] == 1
     assert report["by_scenario"]["timing"]["query_mean_ms"] >= 0
     assert b"ky->ky" in raw.getvalue()
+
+
+def test_cli_llm_runs_every_case_and_writes_answers(tmp_path, monkeypatch, embedder):
+    from document_search import evaluation
+
+    ru, ky = tmp_path / "ru", tmp_path / "ky"
+    ru.mkdir()
+    ky.mkdir()
+    (ru / "it.txt").write_text("Пароль менять каждые 90 дней.", encoding="utf-8")
+    (ky / "it_ky.txt").write_text("Сырсөздү ар 90 күн сайын алмаштыруу керек.", encoding="utf-8")
+    eval_set = tmp_path / "eval.json"
+    items = [
+        {"question": "пароль 90 дней", "relevant": [{"filename": "it.txt", "contains": "90"}]},
+        {"question": "сырсөз?", "q_lang": "ky", "corpus": ["ky", "ru"], "answerable": False},
+    ]
+    eval_set.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
+    llm = MeteredLLM("Пароль раз в 90 дней [1].", {"input_tokens": 900, "output_tokens": 40})
+    llm.provider, llm.model = "openai", "gpt-4o-mini"
+    seen = {}
+
+    def fake_build(*args, temperature=None):
+        seen["temperature"] = temperature
+        return llm
+
+    monkeypatch.setattr(evaluation, "SentenceTransformerEmbedder", lambda *a, **k: embedder)
+    monkeypatch.setattr(evaluation, "build_llm_client", fake_build)
+    out, answers = tmp_path / "report.json", tmp_path / "answers.md"
+    evaluation.main(
+        [
+            "--docs", str(ru), "--corpus", f"ky={ky}", "--corpus", f"en={tmp_path / 'none'}",
+            "--eval-set", str(eval_set), "--bench-n", "0", "--out", str(out),
+            "--llm", "--answers-md", str(answers), "--price-in", "1", "--price-out", "2",
+        ]
+    )  # fmt: skip
+    data = json.loads(out.read_text(encoding="utf-8"))["llm_eval"]
+    assert seen["temperature"] == 0.0
+    assert [r["scenario"] for r in data["records"]] == ["ru->ru", "ky->ky", "ky->ru"]
+    assert data["cost"]["price_per_mtok"] == {"input": 1.0, "output": 2.0}
+    assert data["cost"]["max_usd"] == 0.10
+    assert "## q02@ky (ky->ky)" in answers.read_text(encoding="utf-8")
+
+
+def test_cli_llm_refuses_to_run_without_a_known_price(monkeypatch, embedder, tmp_path):
+    from document_search import evaluation
+    from document_search.config import Settings
+
+    monkeypatch.setattr(evaluation, "SentenceTransformerEmbedder", lambda *a, **k: embedder)
+    settings = Settings(_env_file=None, llm_model="unknown-model", openai_api_key="sk-test")
+    monkeypatch.setattr(evaluation, "get_settings", lambda: settings)
+    (tmp_path / "it.txt").write_text("Пароль менять каждые 90 дней.", encoding="utf-8")
+    eval_set = tmp_path / "eval.json"
+    spec = [{"filename": "it.txt", "contains": "90"}]
+    eval_set.write_text(json.dumps([{"question": "q", "relevant": spec}]), encoding="utf-8")
+    args = ["--docs", str(tmp_path), "--corpus", f"ky={tmp_path}", "--corpus", f"en={tmp_path}"]
+    with pytest.raises(SystemExit):
+        evaluation.main([*args, "--eval-set", str(eval_set), "--bench-n", "0", "--llm"])
