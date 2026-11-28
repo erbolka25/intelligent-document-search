@@ -401,7 +401,11 @@ class OpenAIClient(BaseLLMClient):
         except openai.AuthenticationError as exc:
             raise LLMError("auth", f"{self.label} rejected the API key.") from exc
         except openai.RateLimitError as exc:
-            code = "quota" if getattr(exc, "code", None) == "insufficient_quota" else "rate_limit"
+            # A daily quota (e.g. Gemini free tier "requests per day") does not clear by
+            # waiting a minute, so it is reported as quota and stops the evaluation.
+            daily = "per day" in str(exc).lower()
+            out_of_quota = getattr(exc, "code", None) == "insufficient_quota" or daily
+            code = "quota" if out_of_quota else "rate_limit"
             raise LLMError(code, f"{self.label} {code} error.") from exc
         except openai.NotFoundError as exc:
             raise LLMError("model", f"{self.label} model not found: {self.model}.") from exc

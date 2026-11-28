@@ -211,3 +211,16 @@ def test_gemini_errors_map_to_codes_and_name_gemini(error, code):
 def test_settings_pick_the_gemini_key_and_default_model():
     s = _settings(llm_provider="gemini", gemini_api_key=" g-key ", openai_api_key="sk-o")
     assert s.llm_api_key() == "g-key" and s.resolved_llm_model == "gemini-flash-latest"
+
+
+def test_daily_quota_429_is_quota_not_a_retryable_rate_limit():
+    body = {"message": "Generate content requests per day limit exceeded on Free Tier."}
+    error = openai.RateLimitError(
+        "Quota exceeded: requests per day limit exceeded on Free Tier.",
+        response=httpx2.Response(429, request=_REQUEST),
+        body=body,
+    )
+    client, _ = _gemini(error=error)
+    with pytest.raises(LLMError) as info:
+        client.complete("s", "u")
+    assert info.value.code == "quota"
