@@ -6,6 +6,7 @@ from document_search.evaluation import (
     DEFAULT_CORPORA,
     CostTracker,
     EvalCase,
+    RateLimiter,
     answers_markdown,
     benchmark_latency,
     citations_outside,
@@ -549,6 +550,7 @@ def test_cli_llm_runs_every_case_and_writes_answers(tmp_path, monkeypatch, embed
             "--docs", str(ru), "--corpus", f"ky={ky}", "--corpus", f"en={tmp_path / 'none'}",
             "--eval-set", str(eval_set), "--bench-n", "0", "--out", str(out),
             "--llm", "--answers-md", str(answers), "--price-in", "1", "--price-out", "2",
+            "--llm-delay", "0",
         ]
     )  # fmt: skip
     data = json.loads(out.read_text(encoding="utf-8"))["llm_eval"]
@@ -573,3 +575,71 @@ def test_cli_llm_refuses_to_run_without_a_known_price(monkeypatch, embedder, tmp
     args = ["--docs", str(tmp_path), "--corpus", f"ky={tmp_path}", "--corpus", f"en={tmp_path}"]
     with pytest.raises(SystemExit):
         evaluation.main([*args, "--eval-set", str(eval_set), "--bench-n", "0", "--llm"])
+
+
+class FakeClock:
+    def __init__(self) -> None:
+        self.now, self.sleeps = 0.0, []
+
+    def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def test_rate_limiter_spaces_calls_by_the_minimum_interval():
+    clock = FakeClock()
+    limiter = RateLimiter(min_interval_s=6.5, sleep=clock.sleep, clock=clock)
+    limiter.call(lambda: "a")
+    clock.now += 2.0  # the call itself took 2 s
+    limiter.call(lambda: "b")
+    assert clock.sleeps == [pytest.approx(4.5)]
+
+
+def test_rate_limiter_retries_429_a_limited_number_of_times():
+    clock = FakeClock()
+    attempts = []
+
+    def flaky():
+        attempts.append(1)
+        if len(attempts) < 3:
+            raise LLMError("rate_limit", "429")
+        return "ok"
+
+    limiter = RateLimiter(retries=3, retry_wait_s=30, sleep=clock.sleep, clock=clock)
+    assert limiter.call(flaky) == "ok"
+    assert clock.sleeps == [30, 60] and limiter.rate_limit_retries == 2
+
+    def always_429():
+        raise LLMError("rate_limit", "429")
+
+    limiter = RateLimiter(retries=2, retry_wait_s=1, sleep=clock.sleep, clock=clock)
+    with pytest.raises(LLMError):
+        limiter.call(always_429)
+    assert limiter.rate_limit_retries == 2  # gave up instead of looping
+
+
+def test_rate_limiter_does_not_retry_other_errors():
+    clock = FakeClock()
+    limiter = RateLimiter(retries=3, sleep=clock.sleep, clock=clock)
+    calls = []
+
+    def broken():
+        calls.append(1)
+        raise LLMError("network", "timeout")
+
+    with pytest.raises(LLMError):
+        limiter.call(broken)
+    assert len(calls) == 1 and clock.sleeps == []
+
+
+def test_evaluate_answers_retries_429_then_stops_when_it_persists(embedder):
+    clock = FakeClock()
+    llm = FakeLLM(error=LLMError("rate_limit", "429"))
+    limiter = RateLimiter(min_interval_s=6.5, retries=2, sleep=clock.sleep, clock=clock)
+    report = evaluate_answers(llm, embedder, CHUNKS, MIXED_CASES, 3, 0.0, limiter=limiter)
+    # 1 call + 2 retries on the first case, then the run stops instead of hammering on.
+    assert len(llm.calls) == 3 and "rate_limit" in report["aborted"]
+    assert report["rate_limit_retries"] == 2 and report["min_interval_s"] == 6.5

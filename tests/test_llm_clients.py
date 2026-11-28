@@ -9,6 +9,7 @@ import pytest
 from document_search.config import ENV_FILE, PROJECT_ROOT, Settings
 from document_search.generation import (
     AnthropicClient,
+    GeminiClient,
     LLMError,
     OpenAIClient,
     build_llm_client,
@@ -162,3 +163,51 @@ def test_openai_default_sends_no_temperature():
 def test_build_llm_client_passes_temperature():
     client = build_llm_client("openai", "sk-test", "gpt-4o-mini", "low", 10, 1.0, temperature=0.0)
     assert client.temperature == 0.0
+
+
+def _gemini(**fake) -> tuple[GeminiClient, FakeCompletions]:
+    client = GeminiClient(api_key="g-test", model="gemini-flash-latest", temperature=0.0)
+    completions = FakeCompletions(**fake)
+    client._client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
+    return client, completions
+
+
+def test_gemini_reuses_openai_sdk_with_the_gemini_base_url():
+    client = build_llm_client("gemini", "g-test", "gemini-flash-latest", "low", 10, 1.0)
+    assert isinstance(client, GeminiClient) and client.provider == "gemini"
+    assert str(client._client.base_url) == (
+        "https://generativelanguage.googleapis.com/v1beta/openai/"
+    )
+    assert client._client.max_retries == 2
+
+
+def test_gemini_sends_temperature_and_a_supported_effort():
+    reply = _reply("Ответ [1].")
+    reply.usage = SimpleNamespace(prompt_tokens=10, completion_tokens=3)
+    client, fake = _gemini(result=reply)
+    client.effort = "max"
+    assert client.complete("s", "u") == "Ответ [1]."
+    assert fake.kwargs["temperature"] == 0.0
+    assert fake.kwargs["reasoning_effort"] == "high"
+    assert client.last_usage == {"input_tokens": 10, "output_tokens": 3}
+
+
+@pytest.mark.parametrize(
+    "error, code",
+    [
+        (_status_error(openai.AuthenticationError, 401), "auth"),
+        (_status_error(openai.RateLimitError, 429), "rate_limit"),
+        (_status_error(openai.NotFoundError, 404), "model"),
+    ],
+)
+def test_gemini_errors_map_to_codes_and_name_gemini(error, code):
+    client, _ = _gemini(error=error)
+    with pytest.raises(LLMError) as info:
+        client.complete("s", "u")
+    assert info.value.code == code and "Gemini" in str(info.value)
+    assert "g-test" not in str(info.value)
+
+
+def test_settings_pick_the_gemini_key_and_default_model():
+    s = _settings(llm_provider="gemini", gemini_api_key=" g-key ", openai_api_key="sk-o")
+    assert s.llm_api_key() == "g-key" and s.resolved_llm_model == "gemini-flash-latest"

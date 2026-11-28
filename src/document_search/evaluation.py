@@ -25,7 +25,10 @@ chunk is relevant), citations pointing outside the retrieved set, answer languag
 question language, and a literal check of the short ``answer_must_contain`` facts
 (numbers, e-mails, names). The run uses temperature 0 where the model accepts it, logs
 the cumulative cost from the token usage the API returns, and stops once it passes
---max-cost. Calls are never repeated beyond the SDK's own per-call retries.
+--max-cost. Calls are spaced at least --llm-delay seconds apart (free-tier rate limits;
+default 6.5 s for gemini, 0 otherwise). A rate-limit error (HTTP 429) is retried after a
+wait at most --rate-limit-retries times; other errors are never retried beyond the SDK's
+own per-call retries.
 """
 
 from __future__ import annotations
@@ -353,6 +356,53 @@ _CITATION_MARKER = re.compile(r"\[(\d+)\]")
 _LATIN_LETTER = re.compile(r"[a-z]", re.IGNORECASE)
 _SPACE_IN_NUMBER = re.compile(r"(?<=\d)\s+(?=\d)")
 _ERROR_CODES_THAT_STOP_THE_RUN = {"auth", "quota", "model"}
+# Requests per minute on the free tiers are small: ~6.5 s apart stays under 10 RPM.
+DEFAULT_LLM_DELAY_S = {"gemini": 6.5}
+
+
+class RateLimiter:
+    """Keeps LLM calls at least ``min_interval_s`` apart and retries HTTP 429 a few times.
+
+    ``sleep`` and ``clock`` are injectable so tests run without waiting."""
+
+    def __init__(
+        self,
+        min_interval_s: float = 0.0,
+        retries: int = 3,
+        retry_wait_s: float = 30.0,
+        sleep=time.sleep,
+        clock=time.monotonic,
+        log=None,
+    ) -> None:
+        self.min_interval_s, self.retries, self.retry_wait_s = min_interval_s, retries, retry_wait_s
+        self.sleep, self.clock, self.log = sleep, clock, log
+        self._last: float | None = None
+        self.rate_limit_retries = 0  # total retries over the run, for the report
+
+    def _wait_turn(self) -> None:
+        if self._last is not None:
+            remaining = self.min_interval_s - (self.clock() - self._last)
+            if remaining > 0:
+                self.sleep(remaining)
+        self._last = self.clock()
+
+    def call(self, fn, *args):
+        """Run ``fn(*args)``; on LLMError('rate_limit') wait and retry, at most ``retries`` times."""
+        for attempt in range(self.retries + 1):
+            self._wait_turn()
+            try:
+                return fn(*args)
+            except LLMError as exc:
+                if exc.code != "rate_limit" or attempt == self.retries:
+                    raise
+                wait = self.retry_wait_s * (attempt + 1)
+                self.rate_limit_retries += 1
+                if self.log is not None:
+                    self.log(
+                        f"rate limited (429); retry {attempt + 1}/{self.retries} in {wait:.0f}s"
+                    )
+                self.sleep(wait)
+        raise AssertionError("unreachable")
 
 
 def literal_facts(facts: list[str]) -> list[str]:
@@ -476,12 +526,15 @@ def evaluate_answers(
     min_score: float | None,
     cost: CostTracker | None = None,
     log=None,
+    limiter: RateLimiter | None = None,
 ) -> dict:
     """Run the full RAG pipeline on every case, each in its own corpus' index, and
     record the answer, refusal, citations, language and literal facts per case.
 
     Stops early (``aborted``) once ``cost`` passes its cap or the provider rejects the
-    key, quota or model: those errors would repeat on every remaining call."""
+    key, quota or model, or keeps rate-limiting after the retries: those errors would
+    repeat on every remaining call."""
+    limiter = limiter or RateLimiter(retries=0)
     by_corpus = chunks if isinstance(chunks, dict) else {DEFAULT_CORPUS: chunks}
     indexes = {}
     for corpus, corpus_chunks in by_corpus.items():
@@ -505,7 +558,11 @@ def evaluate_answers(
         llm.last_usage = None
         error = None
         try:
-            answer = generate_answer(recorder, case.question, results)
+            answer = (
+                limiter.call(generate_answer, recorder, case.question, results)
+                if results
+                else generate_answer(recorder, case.question, results)  # no LLM call
+            )
         except LLMError as exc:
             error, answer = exc.code, None
         usage = llm.last_usage if recorder.called else None
@@ -520,7 +577,7 @@ def evaluate_answers(
                 f"{recorder.latency_s:.1f}s, tokens in/out {tokens}{spent}"
                 + (f", error {error}" if error else "")
             )
-        if error in _ERROR_CODES_THAT_STOP_THE_RUN:
+        if error in _ERROR_CODES_THAT_STOP_THE_RUN or (error == "rate_limit" and limiter.retries):
             aborted = f"LLM error '{error}' would repeat on every call"
             break
 
@@ -531,6 +588,8 @@ def evaluate_answers(
         "top_k": top_k,
         "min_score": min_score,
         "aborted": aborted,
+        "min_interval_s": limiter.min_interval_s,
+        "rate_limit_retries": limiter.rate_limit_retries,
         "scenarios": {
             s: llm_group_metrics([r for r in records if r["scenario"] == s]) for s in scenarios
         },
@@ -862,6 +921,18 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--price-in", type=float, default=None, help="USD per 1M input tokens")
     parser.add_argument("--price-out", type=float, default=None, help="USD per 1M output tokens")
     parser.add_argument(
+        "--llm-delay",
+        type=float,
+        default=None,
+        help="--llm: minimum seconds between LLM calls (default: 6.5 for gemini, else 0)",
+    )
+    parser.add_argument(
+        "--rate-limit-retries",
+        type=int,
+        default=3,
+        help="--llm: retries after an HTTP 429, waiting 30 s, 60 s, ... (0 = none)",
+    )
+    parser.add_argument(
         "--answers-md", type=Path, default=None, help="with --llm: write every answer here"
     )
     parser.add_argument(
@@ -933,6 +1004,10 @@ def main(argv: list[str] | None = None) -> None:
             settings.llm_timeout_s,
             temperature=0.0,
         )
+
+        def log(line: str) -> None:
+            print(line, file=sys.stderr, flush=True)
+
         if llm is None:
             print("--llm: no LLM provider or API key configured; skipping the LLM evaluation.")
         else:
@@ -944,7 +1019,16 @@ def main(argv: list[str] | None = None) -> None:
                 settings.top_k,
                 settings.min_score,
                 cost=CostTracker(price_in, price_out, args.max_cost),
-                log=lambda line: print(line, file=sys.stderr, flush=True),
+                log=log,
+                limiter=RateLimiter(
+                    min_interval_s=(
+                        args.llm_delay
+                        if args.llm_delay is not None
+                        else DEFAULT_LLM_DELAY_S.get(settings.llm_provider, 0.0)
+                    ),
+                    retries=args.rate_limit_retries,
+                    log=log,
+                ),
             )
             if args.answers_md:
                 args.answers_md.parent.mkdir(parents=True, exist_ok=True)
