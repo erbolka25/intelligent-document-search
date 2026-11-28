@@ -643,3 +643,31 @@ def test_evaluate_answers_retries_429_then_stops_when_it_persists(embedder):
     # 1 call + 2 retries on the first case, then the run stops instead of hammering on.
     assert len(llm.calls) == 3 and "rate_limit" in report["aborted"]
     assert report["rate_limit_retries"] == 2 and report["min_interval_s"] == 6.5
+
+
+def test_evaluate_answers_resumes_from_a_checkpoint(embedder, tmp_path):
+    checkpoint = tmp_path / "ckpt.jsonl"
+    llm = FakeLLM(error=LLMError("quota", "per day"))
+    first = evaluate_answers(llm, embedder, CHUNKS, MIXED_CASES, 3, 0.3, checkpoint=checkpoint)
+    assert not first["complete"] and not checkpoint.exists()  # errors are not saved
+
+    llm = FakeLLM("Ответ [1].")
+    second = evaluate_answers(llm, embedder, CHUNKS, MIXED_CASES, 3, 0.3, checkpoint=checkpoint)
+    assert second["complete"] and len(llm.calls) == 2  # the 3rd case needs no LLM call
+    assert len(checkpoint.read_text(encoding="utf-8").splitlines()) == 3
+
+    llm = FakeLLM("Другой ответ [1].")
+    third = evaluate_answers(llm, embedder, CHUNKS, MIXED_CASES, 3, 0.3, checkpoint=checkpoint)
+    assert llm.calls == [] and third["resumed_from_checkpoint"] == 3
+    assert [r["answer"] for r in third["records"]] == [r["answer"] for r in second["records"]]
+
+
+def test_checkpoint_refuses_a_different_model_or_threshold(embedder, tmp_path):
+    checkpoint = tmp_path / "ckpt.jsonl"
+    evaluate_answers(
+        FakeLLM("Ответ [1]."), embedder, CHUNKS, MIXED_CASES, 3, 0.3, checkpoint=checkpoint
+    )
+    with pytest.raises(ValueError, match="checkpoint"):
+        evaluate_answers(
+            FakeLLM("x [1]"), embedder, CHUNKS, MIXED_CASES, 3, 0.5, checkpoint=checkpoint
+        )

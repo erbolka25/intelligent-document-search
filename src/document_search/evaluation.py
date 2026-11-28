@@ -527,14 +527,23 @@ def evaluate_answers(
     cost: CostTracker | None = None,
     log=None,
     limiter: RateLimiter | None = None,
+    checkpoint: Path | None = None,
 ) -> dict:
     """Run the full RAG pipeline on every case, each in its own corpus' index, and
     record the answer, refusal, citations, language and literal facts per case.
 
     Stops early (``aborted``) once ``cost`` passes its cap or the provider rejects the
     key, quota or model, or keeps rate-limiting after the retries: those errors would
-    repeat on every remaining call."""
+    repeat on every remaining call.
+
+    With ``checkpoint`` (a JSON-lines file), every finished case is appended to it and a
+    later run with the same file skips the cases already done without an error, so a
+    small daily quota can be spread over several days. The file is tied to one model,
+    top_k and MIN_SCORE; a mismatch raises ValueError instead of mixing runs."""
     limiter = limiter or RateLimiter(retries=0)
+    run = {"model": f"{llm.provider}/{llm.model}", "top_k": top_k, "min_score": min_score}
+    done = load_checkpoint(checkpoint, run) if checkpoint is not None else {}
+    resumed = 0
     by_corpus = chunks if isinstance(chunks, dict) else {DEFAULT_CORPUS: chunks}
     indexes = {}
     for corpus, corpus_chunks in by_corpus.items():
@@ -551,6 +560,18 @@ def evaluate_answers(
             break
         if case.corpus not in indexes:
             raise ValueError(f"No documents for corpus {case.corpus!r}: {case.question!r}")
+        previous = done.get((case.id, case.scenario, case.question))
+        if previous is not None:
+            records.append(previous)
+            resumed += 1
+            if cost is not None and previous["llm_called"]:
+                cost.add(
+                    {"input_tokens": previous["input_tokens"] or 0,
+                     "output_tokens": previous["output_tokens"] or 0},
+                    0,
+                    0,
+                )  # fmt: skip
+            continue
         results = indexes[case.corpus].search(
             embedder.embed_query(case.question), top_k, min_score=min_score
         )
@@ -569,6 +590,10 @@ def evaluate_answers(
         if cost is not None and recorder.called:
             cost.add(usage, recorder.prompt_chars, len(recorder.reply))
         records.append(_answer_record(case, results, recorder, answer, error, usage))
+        if checkpoint is not None and error is None:
+            with checkpoint.open("a", encoding="utf-8") as f:
+                entry = {"run": run, "record": records[-1]}
+                f.write(json.dumps(entry, ensure_ascii=False) + "\n")
         if log is not None and recorder.called:
             spent = f", cumulative ${cost.cost:.4f}" if cost is not None else ""
             tokens = f"{usage['input_tokens']}/{usage['output_tokens']}" if usage else "?"
@@ -588,6 +613,8 @@ def evaluate_answers(
         "top_k": top_k,
         "min_score": min_score,
         "aborted": aborted,
+        "complete": aborted is None and len(records) == len(cases),
+        "resumed_from_checkpoint": resumed,
         "min_interval_s": limiter.min_interval_s,
         "rate_limit_retries": limiter.rate_limit_retries,
         "scenarios": {
@@ -606,6 +633,25 @@ def evaluate_answers(
             "calls_with_estimated_usage": cost.estimated_calls,
         }
     return report
+
+
+def load_checkpoint(path: Path, run: dict) -> dict[tuple[str, str, str], dict]:
+    """Records saved by earlier runs, keyed by (case id, scenario, question); {} if the file is new."""
+    if not path.exists():
+        return {}
+    done = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        entry = json.loads(line)
+        if entry["run"] != run:
+            raise ValueError(
+                f"Checkpoint {path} was made with {entry['run']}, not {run}; "
+                "use a new checkpoint file for a different model or settings."
+            )
+        record = entry["record"]
+        done[(record["id"], record["scenario"], record["question"])] = record
+    return done
 
 
 def _answer_record(case, results, recorder, answer, error, usage) -> dict:
@@ -933,6 +979,12 @@ def main(argv: list[str] | None = None) -> None:
         help="--llm: retries after an HTTP 429, waiting 30 s, 60 s, ... (0 = none)",
     )
     parser.add_argument(
+        "--checkpoint",
+        type=Path,
+        default=None,
+        help="--llm: JSON-lines file; finished cases are saved there and skipped on re-runs",
+    )
+    parser.add_argument(
         "--answers-md", type=Path, default=None, help="with --llm: write every answer here"
     )
     parser.add_argument(
@@ -1029,6 +1081,7 @@ def main(argv: list[str] | None = None) -> None:
                     retries=args.rate_limit_retries,
                     log=log,
                 ),
+                checkpoint=args.checkpoint,
             )
             if args.answers_md:
                 args.answers_md.parent.mkdir(parents=True, exist_ok=True)
