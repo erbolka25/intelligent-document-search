@@ -224,3 +224,11 @@ def test_daily_quota_429_is_quota_not_a_retryable_rate_limit():
     with pytest.raises(LLMError) as info:
         client.complete("s", "u")
     assert info.value.code == "quota"
+
+
+def test_build_llm_client_passes_sdk_max_retries():
+    gemini = build_llm_client("gemini", "g-test", "m", "low", 10, 60.0, max_retries=0)
+    assert gemini._client.max_retries == 0 and gemini._client.timeout == 60.0
+    anthropic = build_llm_client("anthropic", "k", "m", "low", 10, 1.0, max_retries=0)
+    assert anthropic._client.max_retries == 0
+    assert build_llm_client("openai", "k", "m", "low", 10, 1.0)._client.max_retries == 2

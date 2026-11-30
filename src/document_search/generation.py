@@ -279,11 +279,14 @@ class AnthropicClient(BaseLLMClient):
         max_tokens: int = 4000,
         timeout_s: float = 60.0,
         temperature: float | None = None,
+        max_retries: int = 2,
     ) -> None:
         import anthropic
 
         self._anthropic = anthropic
-        self._client = anthropic.Anthropic(api_key=api_key, timeout=timeout_s, max_retries=2)
+        self._client = anthropic.Anthropic(
+            api_key=api_key, timeout=timeout_s, max_retries=max_retries
+        )
         self.model = model
         self.effort = effort
         self.max_tokens = max_tokens
@@ -356,13 +359,14 @@ class OpenAIClient(BaseLLMClient):
         max_tokens: int = 4000,
         timeout_s: float = 60.0,
         temperature: float | None = None,
+        max_retries: int = 2,
     ) -> None:
         import openai
 
         self._openai = openai
         # The SDK retries rate-limit, 5xx and connection errors with backoff.
         self._client = openai.OpenAI(
-            api_key=api_key, base_url=self.base_url, timeout=timeout_s, max_retries=2
+            api_key=api_key, base_url=self.base_url, timeout=timeout_s, max_retries=max_retries
         )
         self.model = model
         self.effort = effort
@@ -463,8 +467,11 @@ def build_llm_client(
     max_tokens: int,
     timeout_s: float,
     temperature: float | None = None,
+    max_retries: int = 2,
 ) -> BaseLLMClient | None:
-    """Create the client for ``provider``; None means retrieval-only mode."""
+    """Create the client for ``provider``; None means retrieval-only mode.
+
+    ``max_retries`` is the SDK's own retry count (rate limits, 5xx, timeouts)."""
     clients: dict[str, type[AnthropicClient | OpenAIClient]] = {
         "openai": OpenAIClient,
         "anthropic": AnthropicClient,
@@ -483,4 +490,5 @@ def build_llm_client(
         max_tokens=max_tokens,
         timeout_s=timeout_s,
         temperature=temperature,
+        max_retries=max_retries,
     )

@@ -358,6 +358,18 @@ _SPACE_IN_NUMBER = re.compile(r"(?<=\d)\s+(?=\d)")
 _ERROR_CODES_THAT_STOP_THE_RUN = {"auth", "quota", "model"}
 # Requests per minute on the free tiers are small: ~6.5 s apart stays under 10 RPM.
 DEFAULT_LLM_DELAY_S = {"gemini": 6.5}
+# Free tiers count every HTTP request against a small daily quota (Gemini: 20/day per
+# model), so for these providers the SDK makes exactly one request per call (our
+# RateLimiter still retries 429) and a hung call fails after at most this many seconds.
+QUOTA_LIMITED_PROVIDERS = {"gemini"}
+QUOTA_LIMITED_TIMEOUT_S = 60.0
+
+
+def eval_client_options(provider: str, timeout_s: float) -> dict:
+    """SDK retries and timeout for the --llm evaluation client."""
+    if provider in QUOTA_LIMITED_PROVIDERS:
+        return {"max_retries": 0, "timeout_s": min(timeout_s, QUOTA_LIMITED_TIMEOUT_S)}
+    return {"max_retries": 2, "timeout_s": timeout_s}
 
 
 class RateLimiter:
@@ -1047,14 +1059,16 @@ def main(argv: list[str] | None = None) -> None:
                 f"--llm: no assumed price for {settings.resolved_llm_model!r}; "
                 "pass --price-in and --price-out (USD per 1M tokens)"
             )
+        options = eval_client_options(settings.llm_provider, settings.llm_timeout_s)
         llm = build_llm_client(
             settings.llm_provider,
             settings.llm_api_key(),
             settings.resolved_llm_model,
             settings.llm_effort,
             settings.llm_max_tokens,
-            settings.llm_timeout_s,
+            options["timeout_s"],
             temperature=0.0,
+            max_retries=options["max_retries"],
         )
 
         def log(line: str) -> None:

@@ -10,6 +10,7 @@ from document_search.evaluation import (
     answers_markdown,
     benchmark_latency,
     citations_outside,
+    eval_client_options,
     evaluate,
     evaluate_answers,
     evaluate_scenarios,
@@ -538,8 +539,8 @@ def test_cli_llm_runs_every_case_and_writes_answers(tmp_path, monkeypatch, embed
     llm.provider, llm.model = "openai", "gpt-4o-mini"
     seen = {}
 
-    def fake_build(*args, temperature=None):
-        seen["temperature"] = temperature
+    def fake_build(*args, temperature=None, max_retries=2):
+        seen["temperature"], seen["max_retries"] = temperature, max_retries
         return llm
 
     monkeypatch.setattr(evaluation, "SentenceTransformerEmbedder", lambda *a, **k: embedder)
@@ -671,3 +672,9 @@ def test_checkpoint_refuses_a_different_model_or_threshold(embedder, tmp_path):
         evaluate_answers(
             FakeLLM("x [1]"), embedder, CHUNKS, MIXED_CASES, 3, 0.5, checkpoint=checkpoint
         )
+
+
+def test_eval_client_options_make_one_request_per_call_on_gemini():
+    assert eval_client_options("gemini", 120.0) == {"max_retries": 0, "timeout_s": 60.0}
+    assert eval_client_options("gemini", 30.0) == {"max_retries": 0, "timeout_s": 30.0}
+    assert eval_client_options("openai", 120.0) == {"max_retries": 2, "timeout_s": 120.0}
