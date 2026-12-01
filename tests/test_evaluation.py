@@ -678,3 +678,34 @@ def test_eval_client_options_make_one_request_per_call_on_gemini():
     assert eval_client_options("gemini", 120.0) == {"max_retries": 0, "timeout_s": 60.0}
     assert eval_client_options("gemini", 30.0) == {"max_retries": 0, "timeout_s": 30.0}
     assert eval_client_options("openai", 120.0) == {"max_retries": 2, "timeout_s": 120.0}
+
+
+FIVE_CASES = [EvalCase(f"Отпуск дней {i}?", {"hr.txt#0"}, id=f"c{i}") for i in range(5)]
+
+
+class FlakyLLM(FakeLLM):
+    """Fails on the calls whose (1-based) number is in ``failing``."""
+
+    def __init__(self, failing: set[int]) -> None:
+        super().__init__("Отпуск 28 дней [1].")
+        self.failing = failing
+
+    def complete(self, system: str, user: str) -> str:
+        self.calls.append((system, user))
+        if len(self.calls) in self.failing:
+            raise LLMError("network", "Cannot reach the API.") from TimeoutError()
+        return self.reply
+
+
+def test_evaluate_answers_stops_after_consecutive_errors(embedder):
+    llm = FlakyLLM(failing={1, 2, 3, 4, 5})
+    report = evaluate_answers(llm, embedder, CHUNKS, FIVE_CASES, 3, 0.0, max_consecutive_errors=3)
+    assert len(llm.calls) == 3 and "3 LLM errors in a row" in report["aborted"]
+    assert report["records"][0]["error_message"] == "Cannot reach the API. [TimeoutError]"
+
+
+def test_consecutive_error_count_resets_after_a_success(embedder):
+    llm = FlakyLLM(failing={1, 2, 4, 5})
+    report = evaluate_answers(llm, embedder, CHUNKS, FIVE_CASES, 3, 0.0, max_consecutive_errors=3)
+    assert len(llm.calls) == 5 and report["aborted"] is None
+    assert [r["error"] for r in report["records"]] == ["network", "network", None] + ["network"] * 2

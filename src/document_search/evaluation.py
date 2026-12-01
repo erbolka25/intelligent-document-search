@@ -540,6 +540,7 @@ def evaluate_answers(
     log=None,
     limiter: RateLimiter | None = None,
     checkpoint: Path | None = None,
+    max_consecutive_errors: int | None = None,
 ) -> dict:
     """Run the full RAG pipeline on every case, each in its own corpus' index, and
     record the answer, refusal, citations, language and literal facts per case.
@@ -551,11 +552,16 @@ def evaluate_answers(
     With ``checkpoint`` (a JSON-lines file), every finished case is appended to it and a
     later run with the same file skips the cases already done without an error, so a
     small daily quota can be spread over several days. The file is tied to one model,
-    top_k and MIN_SCORE; a mismatch raises ValueError instead of mixing runs."""
+    top_k and MIN_SCORE; a mismatch raises ValueError instead of mixing runs.
+
+    ``max_consecutive_errors`` stops the run after that many LLM errors in a row (e.g.
+    timeouts or 503s while the provider is overloaded): on a daily-quota free tier every
+    failed request still counts, so it is better to stop and resume later."""
     limiter = limiter or RateLimiter(retries=0)
     run = {"model": f"{llm.provider}/{llm.model}", "top_k": top_k, "min_score": min_score}
     done = load_checkpoint(checkpoint, run) if checkpoint is not None else {}
     resumed = 0
+    consecutive_errors = 0
     by_corpus = chunks if isinstance(chunks, dict) else {DEFAULT_CORPUS: chunks}
     indexes = {}
     for corpus, corpus_chunks in by_corpus.items():
@@ -589,7 +595,7 @@ def evaluate_answers(
         )
         recorder.reset()
         llm.last_usage = None
-        error = None
+        error = error_message = None
         try:
             answer = (
                 limiter.call(generate_answer, recorder, case.question, results)
@@ -598,10 +604,12 @@ def evaluate_answers(
             )
         except LLMError as exc:
             error, answer = exc.code, None
+            error_message = describe_llm_error(exc)
         usage = llm.last_usage if recorder.called else None
         if cost is not None and recorder.called:
             cost.add(usage, recorder.prompt_chars, len(recorder.reply))
         records.append(_answer_record(case, results, recorder, answer, error, usage))
+        records[-1]["error_message"] = error_message
         if checkpoint is not None and error is None:
             with checkpoint.open("a", encoding="utf-8") as f:
                 entry = {"run": run, "record": records[-1]}
@@ -612,10 +620,17 @@ def evaluate_answers(
             log(
                 f"[{number}/{len(cases)}] {case.id} {case.scenario}: "
                 f"{recorder.latency_s:.1f}s, tokens in/out {tokens}{spent}"
-                + (f", error {error}" if error else "")
+                + (f", error {error}: {error_message}" if error else "")
             )
         if error in _ERROR_CODES_THAT_STOP_THE_RUN or (error == "rate_limit" and limiter.retries):
             aborted = f"LLM error '{error}' would repeat on every call"
+            break
+        consecutive_errors = consecutive_errors + 1 if error else 0
+        if max_consecutive_errors and consecutive_errors >= max_consecutive_errors:
+            aborted = (
+                f"{consecutive_errors} LLM errors in a row (last: {error}); "
+                "the provider looks unavailable, resume later"
+            )
             break
 
     scenarios = sorted({r["scenario"] for r in records})
@@ -645,6 +660,16 @@ def evaluate_answers(
             "calls_with_estimated_usage": cost.estimated_calls,
         }
     return report
+
+
+def describe_llm_error(exc: LLMError) -> str:
+    """The error message plus the underlying SDK exception, e.g. HTTP status or timeout."""
+    cause = exc.__cause__
+    if cause is None:
+        return str(exc)
+    status = getattr(cause, "status_code", None)
+    detail = f"{type(cause).__name__}" + (f" {status}" if status else "")
+    return f"{exc} [{detail}]"
 
 
 def load_checkpoint(path: Path, run: dict) -> dict[tuple[str, str, str], dict]:
@@ -991,6 +1016,12 @@ def main(argv: list[str] | None = None) -> None:
         help="--llm: retries after an HTTP 429, waiting 30 s, 60 s, ... (0 = none)",
     )
     parser.add_argument(
+        "--max-consecutive-errors",
+        type=int,
+        default=3,
+        help="--llm: stop after this many LLM errors in a row, e.g. timeouts (0 = never)",
+    )
+    parser.add_argument(
         "--checkpoint",
         type=Path,
         default=None,
@@ -1096,6 +1127,7 @@ def main(argv: list[str] | None = None) -> None:
                     log=log,
                 ),
                 checkpoint=args.checkpoint,
+                max_consecutive_errors=args.max_consecutive_errors,
             )
             if args.answers_md:
                 args.answers_md.parent.mkdir(parents=True, exist_ok=True)
