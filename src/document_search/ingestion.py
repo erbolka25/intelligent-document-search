@@ -26,6 +26,7 @@ def clean_text(raw_text: str) -> str:
 SUPPORTED_EXTENSIONS = {".txt", ".pdf", ".docx", ".md"}
 DOCX_MAGIC = b"PK\x03\x04"  # every .docx is a ZIP archive
 DEFAULT_MAX_DOCX_UNCOMPRESSED_BYTES = 50 * 1024 * 1024
+DEFAULT_MAX_PDF_PAGES = 500
 _MAX_ZIP_ENTRIES = 10_000
 
 # A boundary is a paragraph break, or whitespace after terminal punctuation followed
@@ -38,7 +39,8 @@ class IngestionError(ValueError):
     """Raised when a document cannot be parsed into usable text.
 
     ``code`` is a stable reason the API translates for the user: unsupported_type,
-    empty_file, bad_encoding, corrupted_pdf, corrupted_docx, docx_too_large or no_text.
+    empty_file, bad_encoding, corrupted_pdf, pdf_too_many_pages, corrupted_docx,
+    docx_too_large or no_text.
     ``params`` fill placeholders in the translated message (e.g. ``max_mb``).
     """
 
@@ -149,7 +151,7 @@ def clean_unicode(text: str) -> str:
     return "".join(" " if _is_garbage_char(ch) else ch for ch in text)
 
 
-def _parse_pdf(data: bytes) -> ParsedDocument:
+def _parse_pdf(data: bytes, max_pages: int = DEFAULT_MAX_PDF_PAGES) -> ParsedDocument:
     import pymupdf
 
     try:
@@ -161,6 +163,13 @@ def _parse_pdf(data: bytes) -> ParsedDocument:
     with doc:
         if doc.needs_pass:
             raise IngestionError("corrupted_pdf", "PDF file is password-protected.")
+        # Checked from the page tree before any page is rendered or its text extracted.
+        if doc.page_count > max_pages:
+            raise IngestionError(
+                "pdf_too_many_pages",
+                f"PDF has {doc.page_count} pages (limit {max_pages}).",
+                max_pages=max_pages,
+            )
         for number, page in enumerate(doc, 1):
             text = page.get_text("text")
             if is_readable_text(text):
@@ -321,6 +330,7 @@ def parse_pages(
     filename: str,
     *,
     max_docx_uncompressed_bytes: int = DEFAULT_MAX_DOCX_UNCOMPRESSED_BYTES,
+    max_pdf_pages: int = DEFAULT_MAX_PDF_PAGES,
 ) -> ParsedDocument:
     """Extract readable pages from a .txt, .md, .pdf or .docx file."""
     ext = file_extension(filename)
@@ -334,7 +344,7 @@ def parse_pages(
         return _sections_document(markdown_sections(_decode_text(data)))
     if ext == ".docx":
         return _parse_docx(data, max_docx_uncompressed_bytes)
-    return _parse_pdf(data)
+    return _parse_pdf(data, max_pdf_pages)
 
 
 def normalize_text(raw: str) -> str:
@@ -411,10 +421,16 @@ def ingest_document(
     max_chars: int = 500,
     overlap_chars: int = 100,
     max_docx_uncompressed_bytes: int = DEFAULT_MAX_DOCX_UNCOMPRESSED_BYTES,
+    max_pdf_pages: int = DEFAULT_MAX_PDF_PAGES,
 ) -> IngestResult:
     """Parse, clean and chunk a document. Raises IngestionError on bad input."""
     doc_id = compute_doc_id(data)
-    parsed = parse_pages(data, filename, max_docx_uncompressed_bytes=max_docx_uncompressed_bytes)
+    parsed = parse_pages(
+        data,
+        filename,
+        max_docx_uncompressed_bytes=max_docx_uncompressed_bytes,
+        max_pdf_pages=max_pdf_pages,
+    )
     chunks: list[Chunk] = []
     sections = parsed.sections or [None] * len(parsed.pages)
     for (page, raw), section in zip(parsed.pages, sections, strict=True):

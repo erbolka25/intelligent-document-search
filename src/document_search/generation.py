@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import logging
 import re
 from abc import ABC, abstractmethod
@@ -69,10 +70,24 @@ class Answer:
     answer_found: bool = True
 
 
+# Anything in document text that a model could read as an opening or closing source
+# tag: <source, </source, < / SOURCE ... (any case, spaces, line breaks).
+_SOURCE_TAG = re.compile(r"<(?=\s*/?\s*source\b)", re.IGNORECASE)
+
+
+def neutralize_source_tags(text: str) -> str:
+    """Escape "<" in front of source tags inside document text, so a document can
+    neither close its own <source> block nor forge another one. The rest of the text
+    is untouched."""
+    return _SOURCE_TAG.sub("&lt;", text)
+
+
 def format_source(number: int, result: SearchResult) -> str:
     chunk = result.chunk
     location = f'page="{chunk.page}"' if chunk.page is not None else f'chunk="{chunk.chunk_index}"'
-    return f'<source id="{number}" file="{chunk.filename}" {location}>\n{chunk.text}\n</source>'
+    filename = html.escape(chunk.filename, quote=True)
+    text = neutralize_source_tags(chunk.text)
+    return f'<source id="{number}" file="{filename}" {location}>\n{text}\n</source>'
 
 
 def build_user_prompt(question: str, results: list[SearchResult]) -> str:

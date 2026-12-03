@@ -157,6 +157,7 @@ All settings come from environment variables or `.env` in the project root (see 
 | `EMBEDDING_MODEL` | `intfloat/multilingual-e5-base` | The index stores which model built it (`index_meta.json`). After a change, the next startup re-embeds all stored chunks with the new model, with no re-upload needed |
 | `TOP_K` / `MIN_SCORE` | `5` / `0.75` | Passages below `MIN_SCORE` never reach the LLM. `0.75` is calibrated for the e5 models (with e5-base, answerable eval questions score ≥ 0.765). Re-tune it if you change the model: bge-m3, for example, scores about 0.25 lower |
 | `MAX_UPLOAD_MB` / `MAX_DOCUMENTS` | `10` / `50` | |
+| `MAX_PDF_PAGES` | `500` | PDFs with more pages are rejected before any page is processed |
 | `MAX_DOCX_UNCOMPRESSED_MB` | `50` | Zip-bomb guard: a `.docx` whose files unpack to more than this (or with more than 10,000 entries) is rejected before it is parsed |
 | `CHUNK_MAX_CHARS` / `CHUNK_OVERLAP_CHARS` | `500` / `100` | |
 | `DATA_DIR` | `data` | Uploads and index location |
@@ -168,7 +169,7 @@ All settings come from environment variables or `.env` in the project root (see 
 - In-memory rate limits for sign-in, questions and uploads.
 - Uploads: extension allow-list (`.txt`, `.md`, `.pdf`, `.docx`; macro-enabled `.docm` is not accepted), size limit checked before the body is read, content check (`%PDF-` header, ZIP header for `.docx`, no binary in text files), zip-bomb guard for `.docx` (`MAX_DOCX_UNCOMPRESSED_MB`), sanitized filenames. Files are stored under a content hash, never under the user's filename.
 - Security headers on every response: Content-Security-Policy (no inline scripts or styles), `X-Frame-Options: DENY`, `nosniff`. HTML pages are sent with `Cache-Control: no-store`.
-- The LLM prompt treats document text as untrusted and tells the model to ignore instructions found inside it.
+- The LLM prompt treats document text as untrusted and tells the model to ignore instructions found inside it. Each passage sits in a `<source …>` block, and `<` in front of any `source` tag inside the document text is escaped, so a document cannot close its block or forge another one. File names in the tag are HTML-escaped.
 - There is no HTTPS in the app itself. To expose it beyond your own machine, put it behind a reverse proxy with TLS and run uvicorn with `--proxy-headers`.
 
 ## Adding a UI language
