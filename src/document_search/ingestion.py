@@ -11,6 +11,8 @@ import zipfile
 from dataclasses import asdict, dataclass, field
 from pathlib import PurePath
 
+from document_search.language import detect_language_code
+
 logger = logging.getLogger(__name__)
 
 
@@ -60,6 +62,11 @@ class Chunk:
     # Nearest heading above the chunk (DOCX and Markdown), so a citation without a
     # page number stays traceable. None for PDF/TXT and text before the first heading.
     section: str | None = None
+    # "ky", "ru" or "en" from the script/word detector in language.py; None if unclear.
+    language: str | None = None
+    # Approximate token count: words plus punctuation marks (see count_tokens). Chunks
+    # saved before these fields existed load with None.
+    token_count: int | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -77,6 +84,16 @@ class ParsedDocument:
 class IngestResult:
     chunks: list[Chunk]
     skipped_pages: list[int] = field(default_factory=list)
+
+
+_TOKEN = re.compile(r"\w+|[^\w\s]")
+
+
+def count_tokens(text: str) -> int:
+    """Approximate token count: each word (run of letters/digits) and each punctuation
+    mark counts as one. Not a model tokenizer: subword tokenizers (embeddings, LLMs)
+    split long or rare words further, so they report more tokens than this."""
+    return len(_TOKEN.findall(text))
 
 
 def compute_doc_id(data: bytes) -> str:
@@ -413,6 +430,8 @@ def ingest_document(
                     char_end=end,
                     text=text[start:end],
                     section=section,
+                    language=detect_language_code(text[start:end]),
+                    token_count=count_tokens(text[start:end]),
                 )
             )
     if not chunks:
