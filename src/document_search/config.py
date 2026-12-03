@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     # Ingestion
     max_upload_mb: int = 10
     max_documents: int = 50
+    # Zip-bomb guard: a .docx whose files unpack to more than this is rejected unparsed.
+    max_docx_uncompressed_mb: int = 50
+    # PDFs with more pages are rejected before any page is processed.
+    max_pdf_pages: int = 500
     chunk_max_chars: int = 500
     chunk_overlap_chars: int = 100
 

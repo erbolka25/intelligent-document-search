@@ -2,14 +2,14 @@
 
 [![CI](https://github.com/erbolka25/intelligent-document-search/actions/workflows/ci.yml/badge.svg)](https://github.com/erbolka25/intelligent-document-search/actions/workflows/ci.yml)
 
-Semantic search and question answering (RAG) over your own `.txt` and `.pdf` documents, with a password-protected web UI in Russian and English.
+Semantic search and question answering (RAG) over your own `.txt`, `.md`, `.pdf` and `.docx` documents, with a password-protected web UI in Russian and English.
 
 - **Semantic search** finds passages by meaning, not exact words. It works across languages, so an English query finds Russian text.
 - **Ask** answers a question using **only** the uploaded documents. Every claim cites a numbered source (file and page or chunk), and clicking `[n]` jumps to that passage. If the documents don't contain the answer, it says so instead of guessing: a reply with no valid citation is discarded as unsupported. The answer is written in the language of the question.
 - **Never-dies demo**: without an LLM key, or if the LLM call fails, `/ask` falls back to showing the best-matching passages with a short notice.
 
 ```
-upload ─► parse (.txt/.pdf) ─► clean ─► sentence-aware chunks ─► embeddings ─► vector index (FAISS or NumPy) ─► disk
+upload ─► parse (.txt/.md/.pdf/.docx) ─► clean ─► sentence-aware chunks ─► embeddings ─► vector index (FAISS or NumPy) ─► disk
 question ─► embedding ─► top-k chunks ─► LLM (OpenAI or Anthropic) with numbered sources ─► answer + citations
 ```
 
@@ -61,7 +61,7 @@ The index and uploads persist in the `app-data` volume. `data/` is not copied in
 
 ## Using the web UI
 
-- **Upload**: drag `.txt`/`.pdf` files onto the upload area. Each document shows its chunk count and a **×** button that deletes it (after confirmation). Re-uploading the same file is detected as a duplicate.
+- **Upload**: drag `.txt`, `.md`, `.pdf` or `.docx` files onto the upload area. Each document shows its chunk count and a **×** button that deletes it (after confirmation). Re-uploading the same file is detected as a duplicate.
 - **Ask a question / Semantic search**: two tabs. *Ask* returns an answer with clickable `[n]` citations plus the retrieved passages. If the documents don't answer, the closest passages stay collapsed behind *Show closest passages* and are marked as possibly unrelated. *Search* returns the closest passages. Each passage shows only its rank by closeness ("closeness: 1 of 5"), not the raw similarity score, because the score is not a confidence measure. The API still returns `score`.
 - **Header**: status pills (documents, chunks, index, whether the AI is connected), language (Русский / English), theme (system / light / dark) and **Sign out**. Language and theme are remembered in the browser.
 
@@ -88,7 +88,7 @@ Everything except `/login`, `/auth/login`, `/auth/logout`, `/health` and `/stati
 | `GET` | `/health` | – | Liveness probe: `{"status": "ok"}` |
 | `GET` | `/stats` | – | Document/chunk counts, index backend, document limit, whether the LLM is enabled, provider and model |
 | `GET` | `/documents` | – | Indexed documents: `doc_id`, `filename`, `chunks` |
-| `POST` | `/documents` | multipart `file` | Upload `.txt`/`.pdf` (≤ `MAX_UPLOAD_MB`). Returns `chunks`, `duplicate` and `skipped_pages` (PDF pages without readable text) |
+| `POST` | `/documents` | multipart `file` | Upload `.txt`/`.md`/`.pdf`/`.docx` (≤ `MAX_UPLOAD_MB`). Returns `chunks`, `duplicate` and `skipped_pages` (PDF pages without readable text) |
 | `DELETE` | `/documents/{doc_id}` | – | Delete one document from the index and disk |
 | `DELETE` | `/documents` | – | Delete all documents |
 | `POST` | `/search` | `{"query": str, "top_k": 1..20}` | Top-k chunks with cosine score and source |
@@ -157,6 +157,8 @@ All settings come from environment variables or `.env` in the project root (see 
 | `EMBEDDING_MODEL` | `intfloat/multilingual-e5-base` | The index stores which model built it (`index_meta.json`). After a change, the next startup re-embeds all stored chunks with the new model, with no re-upload needed |
 | `TOP_K` / `MIN_SCORE` | `5` / `0.75` | Passages below `MIN_SCORE` never reach the LLM. `0.75` is calibrated for the e5 models (with e5-base, answerable eval questions score ≥ 0.765). Re-tune it if you change the model: bge-m3, for example, scores about 0.25 lower |
 | `MAX_UPLOAD_MB` / `MAX_DOCUMENTS` | `10` / `50` | |
+| `MAX_PDF_PAGES` | `500` | PDFs with more pages are rejected before any page is processed |
+| `MAX_DOCX_UNCOMPRESSED_MB` | `50` | Zip-bomb guard: a `.docx` whose files unpack to more than this (or with more than 10,000 entries) is rejected before it is parsed |
 | `CHUNK_MAX_CHARS` / `CHUNK_OVERLAP_CHARS` | `500` / `100` | |
 | `DATA_DIR` | `data` | Uploads and index location |
 | `LOG_LEVEL` | `INFO` | Logs are JSON lines, one per request |
@@ -165,9 +167,9 @@ All settings come from environment variables or `.env` in the project root (see 
 
 - One shared password per installation. Sessions are random IDs in a signed, HttpOnly, SameSite=Lax cookie and are revoked on sign-out.
 - In-memory rate limits for sign-in, questions and uploads.
-- Uploads: extension allow-list (`.txt`, `.pdf`), size limit checked before the body is read, content check (`%PDF-` header, no binary in text files), sanitized filenames. Files are stored under a content hash, never under the user's filename.
+- Uploads: extension allow-list (`.txt`, `.md`, `.pdf`, `.docx`; macro-enabled `.docm` is not accepted), size limit checked before the body is read, content check (`%PDF-` header, ZIP header for `.docx`, no binary in text files), zip-bomb guard for `.docx` (`MAX_DOCX_UNCOMPRESSED_MB`), sanitized filenames. Files are stored under a content hash, never under the user's filename.
 - Security headers on every response: Content-Security-Policy (no inline scripts or styles), `X-Frame-Options: DENY`, `nosniff`. HTML pages are sent with `Cache-Control: no-store`.
-- The LLM prompt treats document text as untrusted and tells the model to ignore instructions found inside it.
+- The LLM prompt treats document text as untrusted and tells the model to ignore instructions found inside it. Each passage sits in a `<source …>` block, and `<` in front of any `source` tag inside the document text is escaped, so a document cannot close its block or forge another one. File names in the tag are HTML-escaped.
 - There is no HTTPS in the app itself. To expose it beyond your own machine, put it behind a reverse proxy with TLS and run uvicorn with `--proxy-headers`.
 
 ## Adding a UI language
@@ -209,6 +211,7 @@ The command also compares the NumPy and FAISS backends on the ru corpus. Both do
 
 ## Known limitations
 
+- **Supported formats.** `.txt` and `.md` are read as UTF-8 (or Windows-1251). Markdown markup is stripped: headings stay as text, links keep their text, and code blocks are kept as plain text. `.docx` is read with python-docx: paragraphs and headings in order, plus table cells (one line per row, cells separated by ` | `). Text boxes, footnotes, headers/footers and embedded images are not read. DOCX and Markdown have no pages, so their citations show `page: null`, and each chunk stores the nearest heading in `section`.
 - **Scanned PDFs** (images without a text layer) are rejected. There is no OCR. Pages with broken fonts are skipped, and the upload result lists them.
 - **One process, one shared password.** The index, sessions and rate limits live in memory. Run a single uvicorn worker. A restart keeps documents but signs everyone out if `SESSION_SECRET` is unset. This is fine for a demo and small teams, not for high load or per-user accounts.
 - **No HTTPS** in the app itself (see Security).

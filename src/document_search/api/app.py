@@ -37,7 +37,12 @@ from document_search.api.schemas import (
 )
 from document_search.config import Settings, get_settings
 from document_search.i18n import request_language, translate
-from document_search.ingestion import SUPPORTED_EXTENSIONS, IngestionError, file_extension
+from document_search.ingestion import (
+    DOCX_MAGIC,
+    SUPPORTED_EXTENSIONS,
+    IngestionError,
+    file_extension,
+)
 from document_search.service import (
     DocumentLimitError,
     EmbeddingError,
@@ -120,7 +125,9 @@ def check_content(data: bytes, ext: str) -> None:
     """Reject files whose bytes do not match their extension."""
     if ext == ".pdf" and b"%PDF-" not in data[:1024]:
         raise ApiError(400, "not_a_pdf")
-    if ext == ".txt" and b"\x00" in data[:8192]:
+    if ext == ".docx" and not data.startswith(DOCX_MAGIC):
+        raise ApiError(400, "not_a_docx")
+    if ext in (".txt", ".md") and b"\x00" in data[:8192]:
         raise ApiError(400, "not_text")
 
 
@@ -227,7 +234,7 @@ def create_app(service: RagService | None = None, settings: Settings | None = No
 
     @app.exception_handler(IngestionError)
     async def ingestion_error(request: Request, exc: IngestionError):
-        return error_response(request, 400, exc.code)
+        return error_response(request, 400, exc.code, **exc.params)
 
     @app.exception_handler(DocumentLimitError)
     async def document_limit(request: Request, exc: DocumentLimitError):
