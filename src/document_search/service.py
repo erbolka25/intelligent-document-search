@@ -126,6 +126,7 @@ class RagService:
             filename,
             max_chars=self.settings.chunk_max_chars,
             overlap_chars=self.settings.chunk_overlap_chars,
+            max_docx_uncompressed_bytes=self.settings.max_docx_uncompressed_mb * 1024 * 1024,
         )
         chunks = ingested.chunks
         try:
