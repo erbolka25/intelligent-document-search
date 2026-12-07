@@ -104,3 +104,36 @@ Branch `documind/task7-ingestion`, cut from `origin/main` and independent of the
 - `pytest -q`: 338 passed. `ruff check .` and `ruff format --check .` are clean.
   - Locally, `.env` has `LLM_PROVIDER=gemini` for the Task 6 run, and `main` does not know that provider yet. So the suite ran with `LLM_PROVIDER=none` in the environment.
   - One test checks that values from a temporary `.env` file take effect, which that override breaks. It passes when run on its own without the override. CI has no `.env`.
+
+## 2026-12-07 — Session B: merges, Kyrgyz detection, PostgreSQL + pgvector, API v1
+
+- **Merged:** PR #3 (Gemini evaluation) and PR #2 (DOCX/Markdown ingestion, hardening), both with green CI. The second branch was updated from `main` first, and the dev-log conflict was resolved by keeping both sections. PR #4 (an earlier Kyrgyz-detection attempt) is superseded by the next commit and left open.
+- **Commit `d4931c8`: Kyrgyz detection without ң/ө/ү.**
+  - `detect_language` now scores Cyrillic text instead of only looking for the three Kyrgyz letters. Kyrgyz points come from common words, stems with Kyrgyz endings (`канча-`, `-бы` questions), suffixes, long vowels and letter pairs Russian spelling does not use. Russian points come from function words and endings.
+  - Kyrgyz wins only with ≥ 2 points and a lead of ≥ 2. Kyrgyz place names and `сом` are ignored.
+
+  | Set | Before | After |
+  |---|---|---|
+  | 53 eval questions | 51/53 | **53/53** |
+  | of which Kyrgyz | 18/20 | **20/20** |
+  | 56 LLM eval replies (manual labels) | 53/56 | **56/56** |
+  | Russian sample sentences | 65/65 | 65/65 |
+  | English sample sentences | 65/65 | 65/65 |
+  | Kyrgyz sample sentences | 54/63 | 62/63 |
+  | Kyrgyz sentences with ң/ө/ү replaced | 21/63 | **62/63** |
+
+  - The remaining miss is "Электрондук почта", which has one cue. None of 50 Russian stress phrases (company names, Kyrgyz place and person names in Russian sentences, words like "Мегабайт", "Кооператив") is misread.
+- **Commit `9db20c1`:** a `DocumentStore` interface. The NumPy/FAISS index is wrapped as `MemoryStore`, with document records in `documents.json`, and `RagService` uses only the interface. The existing 446 tests pass unchanged.
+- **Commit `fe17531`:** SQLAlchemy 2.x models and an Alembic baseline: `documents`, `document_chunks` with `vector(768)` and an HNSW cosine index, and `store_meta`. Applied to the Neon database. Autogenerate finds no difference between models and migration. See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
+- **Commit `cdf6aae`:** `PgVectorStore`, plus contract tests that run against both stores.
+  - Locally the Postgres run uses a separate `documind_test` database in the same Neon project. In CI it uses a `pgvector/pgvector:pg17` service container: 471 passed, 0 skipped.
+  - The contract tests caught two `MemoryStore` gaps, both fixed: chunks of non-ready documents were searchable, and a re-add duplicated chunks.
+- **Commit `352302c`: API v1.**
+  - Routes: `/api/v1/health` (with a database check), documents with statuses `uploaded → processing → ready/failed` and `processing_error`, and `/api/v1/chat/ask` with `document_ids` and `answer_language`, returning `insufficient_evidence`.
+  - The legacy routes are aliases over the same pipeline.
+- **End-to-end check against Neon** (`STORAGE_BACKEND=postgres`, `gemini-3.6-flash`, 2 LLM calls):
+  - Uploaded `otpusk_i_rabochee_vremya.txt` (ru) and its Kyrgyz version. Both turned `ready` with 4 chunks each, and their language was detected as `ru` and `ky`.
+  - RU question → "Ежегодный оплачиваемый отпуск составляет 28 календарных дней [1]." (3.6 s).
+  - KY question → "Жыл сайынкы акы төлөнүүчү өргүү 28 календардык күндү түзөт [1]." (89.7 s on the free tier). Each answer cited its own document (score 0.86).
+  - Deleting the Kyrgyz document removed its 4 chunks (0 left, checked in SQL), and its URL then returned 404. The Russian document stays in the database as a sample.
+- **Tests:** 497 passed with `TEST_DATABASE_URL` set (484 passed + 13 skipped without it). `ruff check .` and `ruff format --check .` are clean.
