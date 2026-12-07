@@ -31,8 +31,15 @@ Rules:
 _CITATION = re.compile(r"\[(\d+)\]")
 
 
-def language_reminder(question: str) -> str:
-    """Placed after the question: small models otherwise drift into the sources' language."""
+def language_reminder(question: str, answer_language: str | None = None) -> str:
+    """Placed after the question: small models otherwise drift into the sources' language.
+
+    ``answer_language`` ("Kyrgyz", "Russian" or "English") overrides the detected one."""
+    if answer_language:
+        return (
+            f"Write the entire answer in {answer_language}, "
+            "translating facts from the sources if they are in another language."
+        )
     language = detect_language(question)
     if language is None:
         return "Write the answer in the language of the question above."
@@ -94,9 +101,12 @@ def format_source(number: int, result: SearchResult) -> str:
     return f'<source id="{number}" file="{filename}" {location}>\n{text}\n</source>'
 
 
-def build_user_prompt(question: str, results: list[SearchResult]) -> str:
+def build_user_prompt(
+    question: str, results: list[SearchResult], answer_language: str | None = None
+) -> str:
     sources = "\n\n".join(format_source(i, r) for i, r in enumerate(results, 1))
-    return f"Sources:\n\n{sources}\n\nQuestion: {question}\n\n{language_reminder(question)}"
+    reminder = language_reminder(question, answer_language)
+    return f"Sources:\n\n{sources}\n\nQuestion: {question}\n\n{reminder}"
 
 
 def extract_citations(text: str, results: list[SearchResult]) -> list[SearchResult]:
@@ -219,10 +229,16 @@ def remove_invalid_citations(text: str, n_sources: int) -> str:
     )
 
 
-def generate_answer(llm: BaseLLMClient, question: str, results: list[SearchResult]) -> Answer:
+def generate_answer(
+    llm: BaseLLMClient,
+    question: str,
+    results: list[SearchResult],
+    answer_language: str | None = None,
+) -> Answer:
     if not results:
         return Answer("", [], answer_found=False)
-    text = llm.complete(SYSTEM_PROMPT, build_user_prompt(question, results)).strip()
+    prompt = build_user_prompt(question, results, answer_language)
+    text = llm.complete(SYSTEM_PROMPT, prompt).strip()
     no_answer, explanation = split_no_answer(text)
     if no_answer:
         return Answer(explanation, [], answer_found=False)

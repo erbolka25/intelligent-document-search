@@ -21,6 +21,10 @@ dependencies = [
     "anthropic>=0.40",
     "openai>=2.0",
     "itsdangerous>=2.2",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.2",
+    "pgvector>=0.3",
 ]
 
 [project.optional-dependencies]
@@ -37,7 +41,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-document_search = ["api/static/*"]
+document_search = ["api/static/*", "db/migrations/*.py", "db/migrations/*.mako", "db/migrations/versions/*.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

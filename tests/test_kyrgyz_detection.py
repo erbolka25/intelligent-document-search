@@ -1,6 +1,10 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from document_search.generation import detect_language
+from document_search.language import language_scores
 
 
 @pytest.mark.parametrize(
@@ -52,3 +56,73 @@ def test_russian_has_no_false_kyrgyz(question):
 )
 def test_english(question):
     assert detect_language(question) == "English"
+
+
+# --- the eval set and the LLM-evaluation replies --------------------------------
+
+
+_EVAL_SET = Path(__file__).resolve().parents[1] / "data" / "eval" / "eval_set.json"
+_NAMES = {"ru": "Russian", "en": "English", "ky": "Kyrgyz"}
+_EVAL_QUESTIONS = [
+    (item["question"], _NAMES[item.get("q_lang", "ru")])
+    for item in json.loads(_EVAL_SET.read_text(encoding="utf-8"))
+]
+
+
+@pytest.mark.parametrize("question, language", _EVAL_QUESTIONS)
+def test_every_eval_question_gets_its_language(question, language):
+    assert detect_language(question) == language
+
+
+def test_eval_set_covers_all_three_languages():
+    assert {language for _, language in _EVAL_QUESTIONS} == {"Kyrgyz", "Russian", "English"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # Questions the old detector sent to Russian (docs/EVALUATION.md, LLM-level).
+        "Иш куну саат канчада башталат?",
+        "Тушку тамакка компенсация беришеби?",
+        # Kyrgyz model replies the old detector flagged as Russian (docs/LLM_EVAL_ANSWERS.md).
+        "Ооба, кызматкерлер англис тили боюнча сабактарды акысыз катыша алышат.",
+        "Берилген документтерде бул тууралуу маалымат камтылган эмес.",
+        "Берилген документтерде бул суроого жооп жок.",
+        # Kyrgyz document sentences with ң/ө/ү typed as н/о/у.
+        "Жумушчу кун саат 9:00до башталып, 18:00до аяктайт.",
+        "Кыргыз Республикасынын мамлекеттик майрам кундорундо кенсе иштебейт.",
+        "Медициналык камсыздандыруу",
+        "Жумушчу компьютерлер",
+    ],
+)
+def test_kyrgyz_found_by_scoring(text):
+    assert detect_language(text) == "Kyrgyz"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # One weak Kyrgyz-looking cue each: never enough on its own.
+        "Доллар",
+        "Ленин",
+        "Кролик",
+        "Кооператив",
+        "Мегабайт",
+        "Сайт компании",
+        "Лидеры рынка",
+        "Айгуль Жыпарова",
+        # Kyrgyz names and places inside Russian text.
+        "Дорога в Бишкек через Чолпон-Ата и Иссык-Куль",
+        "Занятия по английскому и кыргызскому языку",
+        "Суточные за границей составляют 3 500 сом в день.",
+        "Служба безопасности проверяет компьютеры каждую неделю.",
+    ],
+)
+def test_russian_with_kyrgyz_looking_words_stays_russian(text):
+    assert detect_language(text) == "Russian"
+
+
+def test_language_scores_explain_the_decision():
+    assert language_scores("Иш куну саат канчада башталат?")[0] >= 4
+    kyrgyz, russian = language_scores("Можно ли разделить отпуск на части?")
+    assert russian > kyrgyz

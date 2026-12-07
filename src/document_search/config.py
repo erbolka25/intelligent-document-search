@@ -32,6 +32,14 @@ class Settings(BaseSettings):
 
     # Storage
     data_dir: Path = Path("data")
+    # file: vectors and document records under data_dir/index (one process).
+    # postgres: documents and chunks in PostgreSQL + pgvector at DATABASE_URL.
+    storage_backend: Literal["file", "postgres"] = "file"
+    # postgresql://user:password@host/db?sslmode=require (Neon shows it in this form).
+    database_url: SecretStr | None = None
+    db_pool_size: int = 5
+    # An upload still "uploaded"/"processing" after this long counts as interrupted.
+    processing_timeout_s: int = 900
 
     # Ingestion
     max_upload_mb: int = 10

@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import json
 import logging
-import re
 import time
 import uuid
 from contextlib import asynccontextmanager
-from pathlib import Path, PurePath
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, File, Request, UploadFile
@@ -19,6 +18,13 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from document_search.api.auth import SessionManager, client_ip
+from document_search.api.common import (  # noqa: F401 - re-exported for callers/tests
+    DOC_ID,
+    ApiError,
+    check_content,
+    read_upload,
+    sanitize_filename,
+)
 from document_search.api.ratelimit import RateLimiter
 from document_search.api.schemas import (
     AskRequest,
@@ -35,14 +41,10 @@ from document_search.api.schemas import (
     StatsResponse,
     UploadResponse,
 )
+from document_search.api.v1 import build_v1_router
 from document_search.config import Settings, get_settings
 from document_search.i18n import request_language, translate
-from document_search.ingestion import (
-    DOCX_MAGIC,
-    SUPPORTED_EXTENSIONS,
-    IngestionError,
-    file_extension,
-)
+from document_search.ingestion import IngestionError
 from document_search.service import (
     DocumentLimitError,
     EmbeddingError,
@@ -55,11 +57,18 @@ logger = logging.getLogger("document_search.api")
 STATIC_DIR = Path(__file__).parent / "static"
 # Pages are never cached, so after sign-out the browser asks the server (and gets redirected).
 NO_STORE = {"Cache-Control": "no-store"}
-_UNSAFE_FILENAME_CHARS = re.compile(r"[^\w\-. ()]+")
-_DOC_ID = re.compile(r"^[0-9a-f]{16}$")
 
 # Reachable without a session: the login flow, the health probe and static assets.
-PUBLIC_PATHS = {"/login", "/auth/login", "/auth/logout", "/health", "/favicon.ico"}
+PUBLIC_PATHS = {
+    "/login",
+    "/auth/login",
+    "/auth/logout",
+    "/health",
+    "/api/v1/health",
+    "/favicon.ico",
+}
+# Upload routes: oversized bodies are rejected from Content-Length before being read.
+UPLOAD_PATHS = ("/documents", "/api/v1/documents")
 PUBLIC_PREFIXES = ("/static/",)
 
 SECURITY_HEADERS = {
@@ -77,14 +86,6 @@ class JSONResponse(_JSONResponse):
     """JSON with an explicit charset: Windows PowerShell 5.1 otherwise decodes it as Latin-1."""
 
     media_type = "application/json; charset=utf-8"
-
-
-class ApiError(Exception):
-    """An expected failure with a stable code; the message is translated per request."""
-
-    def __init__(self, status: int, code: str, **params: object) -> None:
-        super().__init__(code)
-        self.status, self.code, self.params = status, code, params
 
 
 class JsonFormatter(logging.Formatter):
@@ -111,24 +112,6 @@ def configure_logging(level: str) -> None:
     root.setLevel(level.upper())
     for noisy in ("httpx", "httpx2", "urllib3", "huggingface_hub", "sentence_transformers"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
-
-
-def sanitize_filename(raw: str | None) -> str:
-    """Keep only the base name and a safe character set; never used as a disk path."""
-    name = PurePath((raw or "").replace("\\", "/")).name
-    name = _UNSAFE_FILENAME_CHARS.sub("_", name).strip(" .")
-    stem, ext = PurePath(name).stem[:100], PurePath(name).suffix.lower()[:10]
-    return f"{stem or 'document'}{ext}"
-
-
-def check_content(data: bytes, ext: str) -> None:
-    """Reject files whose bytes do not match their extension."""
-    if ext == ".pdf" and b"%PDF-" not in data[:1024]:
-        raise ApiError(400, "not_a_pdf")
-    if ext == ".docx" and not data.startswith(DOCX_MAGIC):
-        raise ApiError(400, "not_a_docx")
-    if ext in (".txt", ".md") and b"\x00" in data[:8192]:
-        raise ApiError(400, "not_text")
 
 
 def error_response(request: Request, status: int, code: str, **params: object) -> JSONResponse:
@@ -197,7 +180,7 @@ def create_app(service: RagService | None = None, settings: Settings | None = No
         request_id = uuid.uuid4().hex[:12]
         request.state.request_id = request_id
         start = time.perf_counter()
-        if request.url.path == "/documents" and request.method == "POST":
+        if request.url.path in UPLOAD_PATHS and request.method == "POST":
             length = request.headers.get("content-length")
             # Reject oversized uploads before the body is read (64 KB multipart overhead).
             if length and length.isdigit() and int(length) > settings.max_upload_bytes + 65536:
@@ -316,23 +299,14 @@ def create_app(service: RagService | None = None, settings: Settings | None = No
     @app.post("/documents", response_model=UploadResponse, status_code=201)
     def upload_document(request: Request, file: Annotated[UploadFile, File()]):
         limit(upload_limiter, request.state.session_id)
-        filename = sanitize_filename(file.filename)
-        ext = file_extension(filename)
-        if ext not in SUPPORTED_EXTENSIONS:
-            raise ApiError(415, "unsupported_type")
-        data = file.file.read(settings.max_upload_bytes + 1)
-        if len(data) > settings.max_upload_bytes:
-            raise ApiError(413, "file_too_large", max_mb=settings.max_upload_mb)
-        if not data:
-            raise ApiError(400, "empty_file")
-        check_content(data, ext)
+        data, filename = read_upload(file, settings)
         result = get_service(request).add_document(data, filename)
         return UploadResponse(**vars(result))
 
     @app.delete("/documents/{doc_id}", response_model=DeleteResponse)
     def delete_document(request: Request, doc_id: str):
         limit(upload_limiter, request.state.session_id)
-        if not _DOC_ID.match(doc_id) or not get_service(request).delete_document(doc_id):
+        if not DOC_ID.match(doc_id) or not get_service(request).delete_document(doc_id):
             raise ApiError(404, "not_found")
         return DeleteResponse(deleted=1)
 
@@ -362,6 +336,16 @@ def create_app(service: RagService | None = None, settings: Settings | None = No
             notice=result.notice,
             notice_message=translate(lang, f"notices.{result.notice}") if result.notice else None,
         )
+
+    # --- API v1 (the routes above stay as aliases for the UI and old clients) ----
+    app.include_router(
+        build_v1_router(
+            settings,
+            get_service,
+            limit_uploads=lambda request: limit(upload_limiter, request.state.session_id),
+            limit_asks=lambda request: limit(ask_limiter, request.state.session_id),
+        )
+    )
 
     return app
 
