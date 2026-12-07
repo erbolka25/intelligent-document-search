@@ -1,0 +1,4068 @@
+{
+  "chunks": 13,
+  "questions": 32,
+  "unanswerable": 9,
+  "min_score": 0.75,
+  "backends": {
+    "numpy": {
+      "metrics": {
+        "MRR": 0.9322916666666667,
+        "Recall@1": 0.875,
+        "Precision@1": 0.90625,
+        "Recall@3": 0.96875,
+        "Precision@3": 0.34375,
+        "Recall@5": 0.96875,
+        "Precision@5": 0.20625,
+        "CorrectRefusal": 0.1111111111111111,
+        "FalseRefusal": 0.0
+      },
+      "avg_search_ms": 0.29858048769599965,
+      "misses_at_1": [
+        "Ооруп калсам эмне кылышым керек?",
+        "Аванстык отчетту качан тапшырыш керек?",
+        "Майрам күнү иштесем, эмне болот?"
+      ],
+      "not_refused": [
+        "Какой бюджет на корпоратив?",
+        "Какой пароль от Wi-Fi в офисе?",
+        "Как зовут директора компании?",
+        "Компенсирует ли компания абонемент в спортзал?",
+        "Декреттик өргүү канча күнгө берилет?",
+        "Эмгек акы айына канча жолу төлөнөт?",
+        "Офистин жанында унаа коюуга болобу?",
+        "Кызматкерлерге спорт залга абонемент төлөнүп берилеби?"
+      ]
+    },
+    "faiss": {
+      "metrics": {
+        "MRR": 0.9322916666666667,
+        "Recall@1": 0.875,
+        "Precision@1": 0.90625,
+        "Recall@3": 0.96875,
+        "Precision@3": 0.34375,
+        "Recall@5": 0.96875,
+        "Precision@5": 0.20625,
+        "CorrectRefusal": 0.1111111111111111,
+        "FalseRefusal": 0.0
+      },
+      "avg_search_ms": 0.12039024419741841,
+      "misses_at_1": [
+        "Ооруп калсам эмне кылышым керек?",
+        "Аванстык отчетту качан тапшырыш керек?",
+        "Майрам күнү иштесем, эмне болот?"
+      ],
+      "not_refused": [
+        "Какой бюджет на корпоратив?",
+        "Какой пароль от Wi-Fi в офисе?",
+        "Как зовут директора компании?",
+        "Компенсирует ли компания абонемент в спортзал?",
+        "Декреттик өргүү канча күнгө берилет?",
+        "Эмгек акы айына канча жолу төлөнөт?",
+        "Офистин жанында унаа коюуга болобу?",
+        "Кызматкерлерге спорт залга абонемент төлөнүп берилеби?"
+      ]
+    }
+  },
+  "by_scenario": {
+    "min_score": 0.75,
+    "corpus_chunks": {
+      "ru": 13,
+      "en": 13,
+      "ky": 13
+    },
+    "timing": {
+      "index_all_corpora_s": 10.234374199993908,
+      "query_mean_ms": 111.73929122946502
+    },
+    "scenarios": {
+      "en->ru": {
+        "questions": 3,
+        "unanswerable": 1,
+        "metrics": {
+          "MRR": 1.0,
+          "Recall@1": 1.0,
+          "Recall@3": 1.0,
+          "Recall@5": 1.0,
+          "CorrectRefusal": 1.0,
+          "FalseRefusal": 0.0
+        },
+        "top1_score_answerable": {
+          "min": 0.7823293209075928,
+          "median": 0.7985259294509888,
+          "max": 0.8099896311759949
+        },
+        "top1_score_unanswerable_max": 0.7446140050888062
+      },
+      "ky->ky": {
+        "questions": 8,
+        "unanswerable": 4,
+        "metrics": {
+          "MRR": 1.0,
+          "Recall@1": 0.9375,
+          "Recall@3": 1.0,
+          "Recall@5": 1.0,
+          "CorrectRefusal": 0.0,
+          "FalseRefusal": 0.0
+        },
+        "top1_score_answerable": {
+          "min": 0.8025710582733154,
+          "median": 0.8313919007778168,
+          "max": 0.8528777360916138
+        },
+        "top1_score_unanswerable_max": 0.8479522466659546
+      },
+      "ky->ru": {
+        "questions": 8,
+        "unanswerable": 4,
+        "metrics": {
+          "MRR": 0.7291666666666666,
+          "Recall@1": 0.625,
+          "Recall@3": 0.875,
+          "Recall@5": 0.875,
+          "CorrectRefusal": 0.0,
+          "FalseRefusal": 0.0
+        },
+        "top1_score_answerable": {
+          "min": 0.7647292017936707,
+          "median": 0.7792322337627411,
+          "max": 0.8002014756202698
+        },
+        "top1_score_unanswerable_max": 0.8081439733505249
+      },
+      "ru->ky": {
+        "questions": 4,
+        "unanswerable": 0,
+        "metrics": {
+          "MRR": 1.0,
+          "Recall@1": 0.75,
+          "Recall@3": 1.0,
+          "Recall@5": 1.0,
+          "FalseRefusal": 0.0
+        },
+        "top1_score_answerable": {
+          "min": 0.7654427886009216,
+          "median": 0.7926702201366425,
+          "max": 0.8021975755691528
+        },
+        "top1_score_unanswerable_max": null
+      },
+      "ru->ru": {
+        "questions": 21,
+        "unanswerable": 4,
+        "metrics": {
+          "MRR": 1.0,
+          "Recall@1": 0.9523809523809523,
+          "Recall@3": 1.0,
+          "Recall@5": 1.0,
+          "CorrectRefusal": 0.0,
+          "FalseRefusal": 0.0
+        },
+        "top1_score_answerable": {
+          "min": 0.8090863227844238,
+          "median": 0.8311331272125244,
+          "max": 0.8702130913734436
+        },
+        "top1_score_unanswerable_max": 0.8233519196510315
+      }
+    },
+    "overall": {
+      "questions": 44,
+      "unanswerable": 13,
+      "metrics": {
+        "MRR": 0.9507575757575757,
+        "Recall@1": 0.875,
+        "Recall@3": 0.9772727272727273,
+        "Recall@5": 0.9772727272727273,
+        "CorrectRefusal": 0.07692307692307693,
+        "FalseRefusal": 0.0
+      },
+      "top1_score_answerable": {
+        "min": 0.7647292017936707,
+        "median": 0.8195293545722961,
+        "max": 0.8702130913734436
+      },
+      "top1_score_unanswerable_max": 0.8479522466659546
+    },
+    "cases": [
+      {
+        "question": "Сколько дней ежегодного оплачиваемого отпуска?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "otpusk_i_rabochee_vremya.txt#1",
+        "top1_score": 0.8701486587524414,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Можно ли разделить отпуск на части?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "otpusk_i_rabochee_vremya.txt#2",
+        "top1_score": 0.856748104095459,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 0.5,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Можно ли работать из дома?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "otpusk_i_rabochee_vremya.txt#1",
+        "top1_score": 0.8197471499443054,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 0.5,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Во сколько начинается рабочий день?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "otpusk_i_rabochee_vremya.txt#0",
+        "top1_score": 0.8419343829154968,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Что будет, если я работал в праздник?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "otpusk_i_rabochee_vremya.txt#2",
+        "top1_score": 0.8090863227844238,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Что делать, если я заболел?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "otpusk_i_rabochee_vremya.txt#3",
+        "top1_score": 0.8311331272125244,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Как часто нужно менять пароль?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "informacionnaya_bezopasnost.txt#0",
+        "top1_score": 0.8414933681488037,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Какой длины должен быть пароль?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "informacionnaya_bezopasnost.txt#0",
+        "top1_score": 0.8419373035430908,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Я потерял телефон с аутентификатором, что делать?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "informacionnaya_bezopasnost.txt#1",
+        "top1_score": 0.8288966417312622,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Куда отправить подозрительное письмо?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "informacionnaya_bezopasnost.txt#1",
+        "top1_score": 0.8228549957275391,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Можно ли ставить свои программы на рабочий ноутбук?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "informacionnaya_bezopasnost.txt#1",
+        "top1_score": 0.8131296634674072,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "how quickly must a security incident be reported",
+        "scenario": "en->ru",
+        "answerable": true,
+        "top1": "informacionnaya_bezopasnost.txt#2",
+        "top1_score": 0.8099896311759949,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Сколько платят суточные за границей?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "komandirovki.txt#0",
+        "top1_score": 0.8159900307655334,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Какой лимит на гостиницу в Бишкеке?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "komandirovki.txt#1",
+        "top1_score": 0.8702130913734436,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "На чём ехать в Ош?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "komandirovki.txt#1",
+        "top1_score": 0.8193115592002869,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Когда нужно сдать авансовый отчёт?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "komandirovki.txt#2",
+        "top1_score": 0.821739673614502,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Как вернуть деньги за поездку?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "komandirovki.txt#2",
+        "top1_score": 0.8345874547958374,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Кто покупает билеты для командировки?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "komandirovki.txt#0",
+        "top1_score": 0.8091238737106323,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "what documents are needed for the expense report",
+        "scenario": "en->ru",
+        "answerable": true,
+        "top1": "komandirovki.txt#2",
+        "top1_score": 0.7823293209075928,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Есть ли у сотрудников медицинская страховка?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "socpaket_i_obuchenie.txt#0",
+        "top1_score": 0.8449013829231262,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Компенсирует ли компания обеды?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "socpaket_i_obuchenie.txt#0",
+        "top1_score": 0.8233562111854553,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Сколько длится испытательный срок?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "socpaket_i_obuchenie.txt#1",
+        "top1_score": 0.8440585136413574,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Оплачивает ли компания курсы повышения квалификации?",
+        "scenario": "ru->ru",
+        "answerable": true,
+        "top1": "socpaket_i_obuchenie.txt#1",
+        "top1_score": 0.8469051122665405,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "are there free language classes",
+        "scenario": "en->ru",
+        "answerable": true,
+        "top1": "socpaket_i_obuchenie.txt#2",
+        "top1_score": 0.7985259294509888,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Какой бюджет на корпоратив?",
+        "scenario": "ru->ru",
+        "answerable": false,
+        "top1": "otpusk_i_rabochee_vremya.txt#2",
+        "top1_score": 0.7766027450561523,
+        "refused": false
+      },
+      {
+        "question": "Какой пароль от Wi-Fi в офисе?",
+        "scenario": "ru->ru",
+        "answerable": false,
+        "top1": "informacionnaya_bezopasnost.txt#0",
+        "top1_score": 0.8233519196510315,
+        "refused": false
+      },
+      {
+        "question": "Как зовут директора компании?",
+        "scenario": "ru->ru",
+        "answerable": false,
+        "top1": "komandirovki.txt#0",
+        "top1_score": 0.7534321546554565,
+        "refused": false
+      },
+      {
+        "question": "Компенсирует ли компания абонемент в спортзал?",
+        "scenario": "ru->ru",
+        "answerable": false,
+        "top1": "socpaket_i_obuchenie.txt#0",
+        "top1_score": 0.7910960912704468,
+        "refused": false
+      },
+      {
+        "question": "How much does parking near the office cost?",
+        "scenario": "en->ru",
+        "answerable": false,
+        "top1": "komandirovki.txt#2",
+        "top1_score": 0.7446140050888062,
+        "refused": true
+      },
+      {
+        "question": "Жыл сайынкы өргүү канча күн?",
+        "scenario": "ky->ky",
+        "answerable": true,
+        "top1": "otpusk_i_rabochee_vremya_ky.txt#1",
+        "top1_score": 0.8528777360916138,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Иш куну саат канчада башталат?",
+        "scenario": "ky->ky",
+        "answerable": true,
+        "top1": "otpusk_i_rabochee_vremya_ky.txt#0",
+        "top1_score": 0.830722451210022,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Сырсөздү канча убакытта бир алмаштыруу керек?",
+        "scenario": "ky->ky",
+        "answerable": true,
+        "top1": "informacionnaya_bezopasnost_ky.txt#0",
+        "top1_score": 0.808150589466095,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Бишкектеги мейманкананын бир түнү үчүн чек канча?",
+        "scenario": "ky->ky",
+        "answerable": true,
+        "top1": "komandirovki_ky.txt#1",
+        "top1_score": 0.8320613503456116,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Сыноо мөөнөтү канча убакытка созулат?",
+        "scenario": "ky->ky",
+        "answerable": true,
+        "top1": "socpaket_i_obuchenie_ky.txt#1",
+        "top1_score": 0.8352736234664917,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Тушку тамакка компенсация беришеби?",
+        "scenario": "ky->ky",
+        "answerable": true,
+        "top1": "socpaket_i_obuchenie_ky.txt#1",
+        "top1_score": 0.8293170928955078,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Үйдөн жумасына канча күн иштөөгө болот?",
+        "scenario": "ky->ky",
+        "answerable": true,
+        "top1": "otpusk_i_rabochee_vremya_ky.txt#1",
+        "top1_score": 0.8419772386550903,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 0.5,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Телефонумду жоготуп алдым, эмне кылыш керек?",
+        "scenario": "ky->ky",
+        "answerable": true,
+        "top1": "informacionnaya_bezopasnost_ky.txt#1",
+        "top1_score": 0.8025710582733154,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Чет өлкөгө иш сапарында суткалык акы канча?",
+        "scenario": "ky->ru",
+        "answerable": true,
+        "top1": "komandirovki.txt#0",
+        "top1_score": 0.7885016798973083,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Ошко эмне менен барабыз?",
+        "scenario": "ky->ru",
+        "answerable": true,
+        "top1": "komandirovki.txt#1",
+        "top1_score": 0.7742507457733154,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Ооруп калсам эмне кылышым керек?",
+        "scenario": "ky->ru",
+        "answerable": true,
+        "top1": "informacionnaya_bezopasnost.txt#2",
+        "top1_score": 0.7647292017936707,
+        "refused": false,
+        "rr": 0.3333333333333333,
+        "recall@1": 0.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": false
+      },
+      {
+        "question": "Сырсөз канча белгиден турушу керек?",
+        "scenario": "ky->ru",
+        "answerable": true,
+        "top1": "informacionnaya_bezopasnost.txt#0",
+        "top1_score": 0.7769618034362793,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Аванстык отчетту качан тапшырыш керек?",
+        "scenario": "ky->ru",
+        "answerable": true,
+        "top1": "informacionnaya_bezopasnost.txt#2",
+        "top1_score": 0.7815026640892029,
+        "refused": false,
+        "rr": 0.0,
+        "recall@1": 0.0,
+        "recall@3": 0.0,
+        "recall@5": 0.0,
+        "hit_at_1": false
+      },
+      {
+        "question": "Окууга компания жылына канча акча төлөйт?",
+        "scenario": "ky->ru",
+        "answerable": true,
+        "top1": "socpaket_i_obuchenie.txt#1",
+        "top1_score": 0.7838828563690186,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Майрам күнү иштесем, эмне болот?",
+        "scenario": "ky->ru",
+        "answerable": true,
+        "top1": "informacionnaya_bezopasnost.txt#2",
+        "top1_score": 0.7699942588806152,
+        "refused": false,
+        "rr": 0.5,
+        "recall@1": 0.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": false
+      },
+      {
+        "question": "Англис тилин бекер окуса болобу?",
+        "scenario": "ky->ru",
+        "answerable": true,
+        "top1": "socpaket_i_obuchenie.txt#2",
+        "top1_score": 0.8002014756202698,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Можно ли разделить отпуск на части?",
+        "scenario": "ru->ky",
+        "answerable": true,
+        "top1": "otpusk_i_rabochee_vremya_ky.txt#2",
+        "top1_score": 0.8021975755691528,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 0.5,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Куда отправить подозрительное письмо?",
+        "scenario": "ru->ky",
+        "answerable": true,
+        "top1": "informacionnaya_bezopasnost_ky.txt#1",
+        "top1_score": 0.7840719223022461,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Кто бронирует билеты и гостиницу для командировки?",
+        "scenario": "ru->ky",
+        "answerable": true,
+        "top1": "komandirovki_ky.txt#0",
+        "top1_score": 0.7654427886009216,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Можно ли включить членов семьи в медицинскую страховку?",
+        "scenario": "ru->ky",
+        "answerable": true,
+        "top1": "socpaket_i_obuchenie_ky.txt#0",
+        "top1_score": 0.8012685179710388,
+        "refused": false,
+        "rr": 1.0,
+        "recall@1": 0.5,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "hit_at_1": true
+      },
+      {
+        "question": "Декреттик өргүү канча күнгө берилет?",
+        "scenario": "ky->ky",
+        "answerable": false,
+        "top1": "otpusk_i_rabochee_vremya_ky.txt#2",
+        "top1_score": 0.8479522466659546,
+        "refused": false
+      },
+      {
+        "question": "Декреттик өргүү канча күнгө берилет?",
+        "scenario": "ky->ru",
+        "answerable": false,
+        "top1": "otpusk_i_rabochee_vremya.txt#2",
+        "top1_score": 0.8081439733505249,
+        "refused": false
+      },
+      {
+        "question": "Эмгек акы айына канча жолу төлөнөт?",
+        "scenario": "ky->ky",
+        "answerable": false,
+        "top1": "socpaket_i_obuchenie_ky.txt#1",
+        "top1_score": 0.8380613327026367,
+        "refused": false
+      },
+      {
+        "question": "Эмгек акы айына канча жолу төлөнөт?",
+        "scenario": "ky->ru",
+        "answerable": false,
+        "top1": "otpusk_i_rabochee_vremya.txt#1",
+        "top1_score": 0.7886912226676941,
+        "refused": false
+      },
+      {
+        "question": "Офистин жанында унаа коюуга болобу?",
+        "scenario": "ky->ky",
+        "answerable": false,
+        "top1": "informacionnaya_bezopasnost_ky.txt#2",
+        "top1_score": 0.7941287755966187,
+        "refused": false
+      },
+      {
+        "question": "Офистин жанында унаа коюуга болобу?",
+        "scenario": "ky->ru",
+        "answerable": false,
+        "top1": "informacionnaya_bezopasnost.txt#2",
+        "top1_score": 0.77154940366745,
+        "refused": false
+      },
+      {
+        "question": "Кызматкерлерге спорт залга абонемент төлөнүп берилеби?",
+        "scenario": "ky->ky",
+        "answerable": false,
+        "top1": "socpaket_i_obuchenie_ky.txt#1",
+        "top1_score": 0.8156578540802002,
+        "refused": false
+      },
+      {
+        "question": "Кызматкерлерге спорт залга абонемент төлөнүп берилеби?",
+        "scenario": "ky->ru",
+        "answerable": false,
+        "top1": "socpaket_i_obuchenie.txt#0",
+        "top1_score": 0.7704480886459351,
+        "refused": false
+      }
+    ]
+  },
+  "llm_eval": {
+    "model": "gemini/gemini-3.6-flash",
+    "temperature": 0.0,
+    "top_k": 5,
+    "min_score": 0.75,
+    "aborted": null,
+    "complete": true,
+    "resumed_from_checkpoint": 50,
+    "min_interval_s": 6.5,
+    "rate_limit_retries": 0,
+    "scenarios": {
+      "en->ru": {
+        "cases": 4,
+        "answerable": 3,
+        "unanswerable": 1,
+        "errors": 0,
+        "CorrectRefusal": 1.0,
+        "FalseRefusal": 0.0,
+        "CitationHit": 1.0,
+        "citations_outside_retrieved": 0,
+        "LanguageMatch": 1.0,
+        "LiteralFacts": null,
+        "literal_facts_checked": 0,
+        "input_tokens": 2016,
+        "output_tokens": 56,
+        "mean_latency_s": 25.433345133280756
+      },
+      "ky->ky": {
+        "cases": 12,
+        "answerable": 8,
+        "unanswerable": 4,
+        "errors": 0,
+        "CorrectRefusal": 1.0,
+        "FalseRefusal": 0.0,
+        "CitationHit": 1.0,
+        "citations_outside_retrieved": 0,
+        "LanguageMatch": 0.8333333333333334,
+        "LiteralFacts": 0.9,
+        "literal_facts_checked": 10,
+        "input_tokens": 14538,
+        "output_tokens": 408,
+        "mean_latency_s": 11.835538191667561
+      },
+      "ky->ru": {
+        "cases": 12,
+        "answerable": 8,
+        "unanswerable": 4,
+        "errors": 0,
+        "CorrectRefusal": 1.0,
+        "FalseRefusal": 0.25,
+        "CitationHit": 1.0,
+        "citations_outside_retrieved": 0,
+        "LanguageMatch": 0.75,
+        "LiteralFacts": 1.0,
+        "literal_facts_checked": 5,
+        "input_tokens": 9042,
+        "output_tokens": 352,
+        "mean_latency_s": 13.128818441671077
+      },
+      "ru->ky": {
+        "cases": 4,
+        "answerable": 4,
+        "unanswerable": 0,
+        "errors": 0,
+        "CorrectRefusal": null,
+        "FalseRefusal": 0.0,
+        "CitationHit": 1.0,
+        "citations_outside_retrieved": 0,
+        "LanguageMatch": 1.0,
+        "LiteralFacts": 1.0,
+        "literal_facts_checked": 2,
+        "input_tokens": 4562,
+        "output_tokens": 101,
+        "mean_latency_s": 14.588550725005916
+      },
+      "ru->ru": {
+        "cases": 25,
+        "answerable": 21,
+        "unanswerable": 4,
+        "errors": 0,
+        "CorrectRefusal": 1.0,
+        "FalseRefusal": 0.0,
+        "CitationHit": 1.0,
+        "citations_outside_retrieved": 0,
+        "LanguageMatch": 1.0,
+        "LiteralFacts": null,
+        "literal_facts_checked": 0,
+        "input_tokens": 22034,
+        "output_tokens": 775,
+        "mean_latency_s": 24.026609016018774
+      }
+    },
+    "overall": {
+      "cases": 57,
+      "answerable": 44,
+      "unanswerable": 13,
+      "errors": 0,
+      "CorrectRefusal": 1.0,
+      "FalseRefusal": 0.045454545454545456,
+      "CitationHit": 1.0,
+      "citations_outside_retrieved": 0,
+      "LanguageMatch": 0.9107142857142857,
+      "LiteralFacts": 0.9411764705882353,
+      "literal_facts_checked": 17,
+      "input_tokens": 52192,
+      "output_tokens": 1692,
+      "mean_latency_s": 18.480209701792838
+    },
+    "records": [
+      {
+        "id": "q01",
+        "scenario": "ru->ru",
+        "question": "Сколько дней ежегодного оплачиваемого отпуска?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "otpusk_i_rabochee_vremya.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.8701486587524414,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.8492928743362427,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#0",
+            "score": 0.812440037727356,
+            "excerpt": "Положение о рабочем времени и отпусках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Рабочее время Рабочая неделя составляет 40 часов, с понедельника по пятни"
+          },
+          {
+            "chunk": "komandirovki.txt#2",
+            "score": 0.8081755638122559,
+            "excerpt": "Для поездок в Каракол, Нарын и Талас используется служебный автомобиль или междугородное такси. 5. Отчёт о командировке После возвращения сотрудник в течение тр"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.8060821294784546,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Ежегодный оплачиваемый отпуск составляет 28 календарных дней [1].",
+        "answer": "Ежегодный оплачиваемый отпуск составляет 28 календарных дней [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "otpusk_i_rabochee_vremya.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 9.326482699951157,
+        "input_tokens": 930,
+        "output_tokens": 20
+      },
+      {
+        "id": "q02",
+        "scenario": "ru->ru",
+        "question": "Можно ли разделить отпуск на части?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "otpusk_i_rabochee_vremya.txt#1",
+          "otpusk_i_rabochee_vremya.txt#2"
+        ],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.856748104095459,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.8133286237716675,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "komandirovki.txt#0",
+            "score": 0.7809827327728271,
+            "excerpt": "Положение о служебных командировках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Оформление командировки Командировка оформляется приказом директора на основ"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#0",
+            "score": 0.7788795232772827,
+            "excerpt": "Положение о рабочем времени и отпусках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Рабочее время Рабочая неделя составляет 40 часов, с понедельника по пятни"
+          },
+          {
+            "chunk": "komandirovki.txt#1",
+            "score": 0.7728240489959717,
+            "excerpt": "Суточные выплачиваются до начала поездки. 3. Проживание Лимит на проживание в гостинице в Бишкеке составляет 4 500 сом за ночь. Лимит на проживание в Оше, Карак"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Да, отпуск можно разделить на части, но при этом одна из его частей должна составлять не менее 14 календарных дней [1][2].",
+        "answer": "Да, отпуск можно разделить на части, но при этом одна из его частей должна составлять не менее 14 календарных дней [1][2].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "otpusk_i_rabochee_vremya.txt#2",
+          "otpusk_i_rabochee_vremya.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 140.59718939987943,
+        "input_tokens": 992,
+        "output_tokens": 32
+      },
+      {
+        "id": "q03",
+        "scenario": "ru->ru",
+        "question": "Можно ли работать из дома?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "otpusk_i_rabochee_vremya.txt#0",
+          "otpusk_i_rabochee_vremya.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.8197471499443054,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#0",
+            "score": 0.798916220664978,
+            "excerpt": "Положение о рабочем времени и отпусках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Рабочее время Рабочая неделя составляет 40 часов, с понедельника по пятни"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.7955825924873352,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.792025625705719,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7920194864273071,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Да, сотрудник может работать из дома не более двух дней в неделю [1][2]. При этом заявку на удалённый день необходимо отправить руководителю не позднее 17:00 предыдущего рабочего дня, а в сам удалённый день быть на связи в рабочем чате с 10:00 до 17:00 [1].",
+        "answer": "Да, сотрудник может работать из дома не более двух дней в неделю [1][2]. При этом заявку на удалённый день необходимо отправить руководителю не позднее 17:00 предыдущего рабочего дня, а в сам удалённый день быть на связи в рабочем чате с 10:00 до 17:00 [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "otpusk_i_rabochee_vremya.txt#1",
+          "otpusk_i_rabochee_vremya.txt#0"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 7.119130300125107,
+        "input_tokens": 890,
+        "output_tokens": 76
+      },
+      {
+        "id": "q04",
+        "scenario": "ru->ru",
+        "question": "Во сколько начинается рабочий день?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "otpusk_i_rabochee_vremya.txt#0"
+        ],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#0",
+            "score": 0.8419343829154968,
+            "excerpt": "Положение о рабочем времени и отпусках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Рабочее время Рабочая неделя составляет 40 часов, с понедельника по пятни"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.8260886073112488,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.8210172057151794,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.8038156032562256,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7968531847000122,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Рабочий день начинается в 9:00, но по согласованию с руководителем сотрудник может начинать его в интервале с 8:00 до 10:00 [1].",
+        "answer": "Рабочий день начинается в 9:00, но по согласованию с руководителем сотрудник может начинать его в интервале с 8:00 до 10:00 [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "otpusk_i_rabochee_vremya.txt#0"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 8.429055799962953,
+        "input_tokens": 856,
+        "output_tokens": 43
+      },
+      {
+        "id": "q05",
+        "scenario": "ru->ru",
+        "question": "Что будет, если я работал в праздник?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "otpusk_i_rabochee_vremya.txt#2"
+        ],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.8090863227844238,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7843122482299805,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7798779010772705,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.7795485258102417,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#0",
+            "score": 0.7696815133094788,
+            "excerpt": "Положение о рабочем времени и отпусках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Рабочее время Рабочая неделя составляет 40 часов, с понедельника по пятни"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Если сотрудник по просьбе руководителя работает в праздничный день, ему предоставляется другой день отдыха в течение месяца [1].",
+        "answer": "Если сотрудник по просьбе руководителя работает в праздничный день, ему предоставляется другой день отдыха в течение месяца [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "otpusk_i_rabochee_vremya.txt#2"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 21.168851600028574,
+        "input_tokens": 859,
+        "output_tokens": 24
+      },
+      {
+        "id": "q06",
+        "scenario": "ru->ru",
+        "question": "Что делать, если я заболел?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "otpusk_i_rabochee_vremya.txt#3"
+        ],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.8311331272125244,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.8061265349388123,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.802240252494812,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.7931638956069946,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.7828851938247681,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "При болезни необходимо в тот же день сообщить об этом руководителю по телефону или в рабочем чате [1]. Листок временной нетрудоспособности нужно передать в отдел кадров в течение трёх рабочих дней после выхода на работу [1].",
+        "answer": "При болезни необходимо в тот же день сообщить об этом руководителю по телефону или в рабочем чате [1]. Листок временной нетрудоспособности нужно передать в отдел кадров в течение трёх рабочих дней после выхода на работу [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "otpusk_i_rabochee_vremya.txt#3"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 39.30173710011877,
+        "input_tokens": 837,
+        "output_tokens": 53
+      },
+      {
+        "id": "q07",
+        "scenario": "ru->ru",
+        "question": "Как часто нужно менять пароль?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "informacionnaya_bezopasnost.txt#0"
+        ],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#0",
+            "score": 0.8414933681488037,
+            "excerpt": "Правила информационной безопасности ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Пароли Пароль от рабочей учётной записи должен содержать не менее 12 символо"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.7973377108573914,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7911279201507568,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.7745410203933716,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7738271951675415,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Пароль нужно менять каждые 90 дней [1].",
+        "answer": "Пароль нужно менять каждые 90 дней [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "informacionnaya_bezopasnost.txt#0"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 27.804716099984944,
+        "input_tokens": 862,
+        "output_tokens": 14
+      },
+      {
+        "id": "q08",
+        "scenario": "ru->ru",
+        "question": "Какой длины должен быть пароль?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "informacionnaya_bezopasnost.txt#0"
+        ],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#0",
+            "score": 0.8419373035430908,
+            "excerpt": "Правила информационной безопасности ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Пароли Пароль от рабочей учётной записи должен содержать не менее 12 символо"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.792798638343811,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7810912728309631,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7809044122695923,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.7725691199302673,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Пароль от рабочей учётной записи должен содержать не менее 12 символов, включая буквы и цифры [1].",
+        "answer": "Пароль от рабочей учётной записи должен содержать не менее 12 символов, включая буквы и цифры [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "informacionnaya_bezopasnost.txt#0"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 69.00315890018828,
+        "input_tokens": 916,
+        "output_tokens": 28
+      },
+      {
+        "id": "q09",
+        "scenario": "ru->ru",
+        "question": "Я потерял телефон с аутентификатором, что делать?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "informacionnaya_bezopasnost.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.8288966417312622,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.799892783164978,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#0",
+            "score": 0.7867250442504883,
+            "excerpt": "Правила информационной безопасности ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Пароли Пароль от рабочей учётной записи должен содержать не менее 12 символо"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.7688859701156616,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7649394273757935,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "При утере телефона необходимо в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ [1].",
+        "answer": "При утере телефона необходимо в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "informacionnaya_bezopasnost.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 14.186816700000236,
+        "input_tokens": 868,
+        "output_tokens": 41
+      },
+      {
+        "id": "q10",
+        "scenario": "ru->ru",
+        "question": "Куда отправить подозрительное письмо?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "informacionnaya_bezopasnost.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.8228549957275391,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#0",
+            "score": 0.7775497436523438,
+            "excerpt": "Правила информационной безопасности ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Пароли Пароль от рабочей учётной записи должен содержать не менее 12 символо"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.773803174495697,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7704281806945801,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.7582656145095825,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Подозрительное письмо нужно переслать на адрес security@example.kg и удалить из почтового ящика [1].",
+        "answer": "Подозрительное письмо нужно переслать на адрес security@example.kg и удалить из почтового ящика [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "informacionnaya_bezopasnost.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 26.894353799987584,
+        "input_tokens": 830,
+        "output_tokens": 26
+      },
+      {
+        "id": "q11",
+        "scenario": "ru->ru",
+        "question": "Можно ли ставить свои программы на рабочий ноутбук?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "informacionnaya_bezopasnost.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.8131296634674072,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7980575561523438,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#0",
+            "score": 0.7569486498832703,
+            "excerpt": "Правила информационной безопасности ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Пароли Пароль от рабочей учётной записи должен содержать не менее 12 символо"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.7549779415130615,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7512408494949341,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Сотрудникам запрещено устанавливать программы на рабочий ноутбук без согласования с IT-отделом [1].",
+        "answer": "Сотрудникам запрещено устанавливать программы на рабочий ноутбук без согласования с IT-отделом [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "informacionnaya_bezopasnost.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 28.025831699837,
+        "input_tokens": 865,
+        "output_tokens": 25
+      },
+      {
+        "id": "q12",
+        "scenario": "en->ru",
+        "question": "how quickly must a security incident be reported",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "informacionnaya_bezopasnost.txt#2"
+        ],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.8099896311759949,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.7780121564865112,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#0",
+            "score": 0.7770909667015076,
+            "excerpt": "Правила информационной безопасности ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Пароли Пароль от рабочей учётной записи должен содержать не менее 12 символо"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.7732958197593689,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "komandirovki.txt#2",
+            "score": 0.7576404213905334,
+            "excerpt": "Для поездок в Каракол, Нарын и Талас используется служебный автомобиль или междугородное такси. 5. Отчёт о командировке После возвращения сотрудник в течение тр"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "A security incident must be reported to the IT department within one hour [1].",
+        "answer": "A security incident must be reported to the IT department within one hour [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "informacionnaya_bezopasnost.txt#2"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "English",
+        "answer_language": "English",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 17.101832199841738,
+        "input_tokens": 824,
+        "output_tokens": 16
+      },
+      {
+        "id": "q13",
+        "scenario": "ru->ru",
+        "question": "Сколько платят суточные за границей?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "komandirovki.txt#0"
+        ],
+        "retrieved": [
+          {
+            "chunk": "komandirovki.txt#0",
+            "score": 0.8159900307655334,
+            "excerpt": "Положение о служебных командировках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Оформление командировки Командировка оформляется приказом директора на основ"
+          },
+          {
+            "chunk": "komandirovki.txt#1",
+            "score": 0.8035730719566345,
+            "excerpt": "Суточные выплачиваются до начала поездки. 3. Проживание Лимит на проживание в гостинице в Бишкеке составляет 4 500 сом за ночь. Лимит на проживание в Оше, Карак"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.790948748588562,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "komandirovki.txt#2",
+            "score": 0.7902212142944336,
+            "excerpt": "Для поездок в Каракол, Нарын и Талас используется служебный автомобиль или междугородное такси. 5. Отчёт о командировке После возвращения сотрудник в течение тр"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.7853856682777405,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Суточные при командировках за границу составляют 3 500 сом в день [1].",
+        "answer": "Суточные при командировках за границу составляют 3 500 сом в день [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "komandirovki.txt#0"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 11.746308300178498,
+        "input_tokens": 949,
+        "output_tokens": 22
+      },
+      {
+        "id": "q14",
+        "scenario": "ru->ru",
+        "question": "Какой лимит на гостиницу в Бишкеке?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "komandirovki.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "komandirovki.txt#1",
+            "score": 0.8702130913734436,
+            "excerpt": "Суточные выплачиваются до начала поездки. 3. Проживание Лимит на проживание в гостинице в Бишкеке составляет 4 500 сом за ночь. Лимит на проживание в Оше, Карак"
+          },
+          {
+            "chunk": "komandirovki.txt#0",
+            "score": 0.811897873878479,
+            "excerpt": "Положение о служебных командировках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Оформление командировки Командировка оформляется приказом директора на основ"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.792972207069397,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#0",
+            "score": 0.774834156036377,
+            "excerpt": "Социальный пакет и обучение сотрудников ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Медицинская страховка После окончания испытательного срока сотрудник пол"
+          },
+          {
+            "chunk": "komandirovki.txt#2",
+            "score": 0.7664485573768616,
+            "excerpt": "Для поездок в Каракол, Нарын и Талас используется служебный автомобиль или междугородное такси. 5. Отчёт о командировке После возвращения сотрудник в течение тр"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Лимит на проживание в гостинице в Бишкеке составляет 4 500 сом за ночь [1].",
+        "answer": "Лимит на проживание в гостинице в Бишкеке составляет 4 500 сом за ночь [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "komandirovki.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 10.56513369991444,
+        "input_tokens": 949,
+        "output_tokens": 25
+      },
+      {
+        "id": "q15",
+        "scenario": "ru->ru",
+        "question": "На чём ехать в Ош?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "komandirovki.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "komandirovki.txt#1",
+            "score": 0.8193115592002869,
+            "excerpt": "Суточные выплачиваются до начала поездки. 3. Проживание Лимит на проживание в гостинице в Бишкеке составляет 4 500 сом за ночь. Лимит на проживание в Оше, Карак"
+          },
+          {
+            "chunk": "komandirovki.txt#2",
+            "score": 0.7707739472389221,
+            "excerpt": "Для поездок в Каракол, Нарын и Талас используется служебный автомобиль или междугородное такси. 5. Отчёт о командировке После возвращения сотрудник в течение тр"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#0",
+            "score": 0.7633776664733887,
+            "excerpt": "Социальный пакет и обучение сотрудников ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Медицинская страховка После окончания испытательного срока сотрудник пол"
+          },
+          {
+            "chunk": "komandirovki.txt#0",
+            "score": 0.7521024346351624,
+            "excerpt": "Положение о служебных командировках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Оформление командировки Командировка оформляется приказом директора на основ"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#2",
+            "score": 0.751711905002594,
+            "excerpt": "После окончания курса сотрудник передаёт копию сертификата в отдел кадров. 5. Изучение языков Сотрудники могут бесплатно посещать занятия по английскому и кыргы"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Для поездок между Бишкеком и Ошем используется самолёт эконом-класса [1].",
+        "answer": "Для поездок между Бишкеком и Ошем используется самолёт эконом-класса [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "komandirovki.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 18.758615600178018,
+        "input_tokens": 913,
+        "output_tokens": 22
+      },
+      {
+        "id": "q16",
+        "scenario": "ru->ru",
+        "question": "Когда нужно сдать авансовый отчёт?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "komandirovki.txt#2"
+        ],
+        "retrieved": [
+          {
+            "chunk": "komandirovki.txt#2",
+            "score": 0.821739673614502,
+            "excerpt": "Для поездок в Каракол, Нарын и Талас используется служебный автомобиль или междугородное такси. 5. Отчёт о командировке После возвращения сотрудник в течение тр"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7881777882575989,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.784978449344635,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.7841778993606567,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.7804373502731323,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "После возвращения сотрудник обязан сдать авансовый отчёт в бухгалтерию в течение трёх рабочих дней [1].",
+        "answer": "После возвращения сотрудник обязан сдать авансовый отчёт в бухгалтерию в течение трёх рабочих дней [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "komandirovki.txt#2"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 9.876551600173116,
+        "input_tokens": 801,
+        "output_tokens": 25
+      },
+      {
+        "id": "q17",
+        "scenario": "ru->ru",
+        "question": "Как вернуть деньги за поездку?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "komandirovki.txt#2"
+        ],
+        "retrieved": [
+          {
+            "chunk": "komandirovki.txt#2",
+            "score": 0.8345874547958374,
+            "excerpt": "Для поездок в Каракол, Нарын и Талас используется служебный автомобиль или междугородное такси. 5. Отчёт о командировке После возвращения сотрудник в течение тр"
+          },
+          {
+            "chunk": "komandirovki.txt#1",
+            "score": 0.8008467555046082,
+            "excerpt": "Суточные выплачиваются до начала поездки. 3. Проживание Лимит на проживание в гостинице в Бишкеке составляет 4 500 сом за ночь. Лимит на проживание в Оше, Карак"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.7960323691368103,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          },
+          {
+            "chunk": "komandirovki.txt#0",
+            "score": 0.7917094826698303,
+            "excerpt": "Положение о служебных командировках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Оформление командировки Командировка оформляется приказом директора на основ"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7873595952987671,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "После возвращения сотрудник в течение трёх рабочих дней сдаёт авансовый отчёт в бухгалтерию, прикладывая оригиналы чеков, билеты и счёт из гостиницы [1]. Подтверждённые расходы возмещаются на зарплатную карту в течение пяти рабочих дней [1].",
+        "answer": "После возвращения сотрудник в течение трёх рабочих дней сдаёт авансовый отчёт в бухгалтерию, прикладывая оригиналы чеков, билеты и счёт из гостиницы [1]. Подтверждённые расходы возмещаются на зарплатную карту в течение пяти рабочих дней [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "komandirovki.txt#2"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 24.892041699960828,
+        "input_tokens": 965,
+        "output_tokens": 61
+      },
+      {
+        "id": "q18",
+        "scenario": "ru->ru",
+        "question": "Кто покупает билеты для командировки?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "komandirovki.txt#0"
+        ],
+        "retrieved": [
+          {
+            "chunk": "komandirovki.txt#0",
+            "score": 0.8091238737106323,
+            "excerpt": "Положение о служебных командировках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Оформление командировки Командировка оформляется приказом директора на основ"
+          },
+          {
+            "chunk": "komandirovki.txt#2",
+            "score": 0.7712140679359436,
+            "excerpt": "Для поездок в Каракол, Нарын и Талас используется служебный автомобиль или междугородное такси. 5. Отчёт о командировке После возвращения сотрудник в течение тр"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#2",
+            "score": 0.7602211236953735,
+            "excerpt": "После окончания курса сотрудник передаёт копию сертификата в отдел кадров. 5. Изучение языков Сотрудники могут бесплатно посещать занятия по английскому и кыргы"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.756957471370697,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          },
+          {
+            "chunk": "komandirovki.txt#1",
+            "score": 0.7535000443458557,
+            "excerpt": "Суточные выплачиваются до начала поездки. 3. Проживание Лимит на проживание в гостинице в Бишкеке составляет 4 500 сом за ночь. Лимит на проживание в Оше, Карак"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Билеты для командировки бронирует офис-менеджер, сотрудник не покупает их самостоятельно [1].",
+        "answer": "Билеты для командировки бронирует офис-менеджер, сотрудник не покупает их самостоятельно [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "komandirovki.txt#0"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 14.726638699999967,
+        "input_tokens": 882,
+        "output_tokens": 22
+      },
+      {
+        "id": "q19",
+        "scenario": "en->ru",
+        "question": "what documents are needed for the expense report",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "komandirovki.txt#2"
+        ],
+        "retrieved": [
+          {
+            "chunk": "komandirovki.txt#2",
+            "score": 0.7823293209075928,
+            "excerpt": "Для поездок в Каракол, Нарын и Талас используется служебный автомобиль или междугородное такси. 5. Отчёт о командировке После возвращения сотрудник в течение тр"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#0",
+            "score": 0.759307861328125,
+            "excerpt": "Правила информационной безопасности ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Пароли Пароль от рабочей учётной записи должен содержать не менее 12 символо"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7590866088867188,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "komandirovki.txt#0",
+            "score": 0.7585793733596802,
+            "excerpt": "Положение о служебных командировках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Оформление командировки Командировка оформляется приказом директора на основ"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7554827928543091,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "After returning from a trip, the employee must attach original receipts, tickets, and a hotel invoice to the advance report [1].",
+        "answer": "After returning from a trip, the employee must attach original receipts, tickets, and a hotel invoice to the advance report [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "komandirovki.txt#2"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "English",
+        "answer_language": "English",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 45.69668679999995,
+        "input_tokens": 894,
+        "output_tokens": 26
+      },
+      {
+        "id": "q20",
+        "scenario": "ru->ru",
+        "question": "Есть ли у сотрудников медицинская страховка?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "socpaket_i_obuchenie.txt#0"
+        ],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie.txt#0",
+            "score": 0.8449013829231262,
+            "excerpt": "Социальный пакет и обучение сотрудников ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Медицинская страховка После окончания испытательного срока сотрудник пол"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.8020384311676025,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.7999002933502197,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7908033132553101,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7806147336959839,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Да, сотрудники получают добровольную медицинскую страховку после окончания испытательного срока [1].",
+        "answer": "Да, сотрудники получают добровольную медицинскую страховку после окончания испытательного срока [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "socpaket_i_obuchenie.txt#0"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 10.151687000000493,
+        "input_tokens": 868,
+        "output_tokens": 20
+      },
+      {
+        "id": "q21",
+        "scenario": "ru->ru",
+        "question": "Компенсирует ли компания обеды?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "socpaket_i_obuchenie.txt#0"
+        ],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie.txt#0",
+            "score": 0.8233562111854553,
+            "excerpt": "Социальный пакет и обучение сотрудников ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Медицинская страховка После окончания испытательного срока сотрудник пол"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.8003473877906799,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          },
+          {
+            "chunk": "komandirovki.txt#0",
+            "score": 0.7902863025665283,
+            "excerpt": "Положение о служебных командировках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Оформление командировки Командировка оформляется приказом директора на основ"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#0",
+            "score": 0.7870090007781982,
+            "excerpt": "Положение о рабочем времени и отпусках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Рабочее время Рабочая неделя составляет 40 часов, с понедельника по пятни"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7852518558502197,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Да, компания компенсирует обеды в размере 250 сом за каждый отработанный день [1]. Компенсация начисляется вместе с зарплатой [1][2].",
+        "answer": "Да, компания компенсирует обеды в размере 250 сом за каждый отработанный день [1]. Компенсация начисляется вместе с зарплатой [1][2].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "socpaket_i_obuchenie.txt#0",
+          "socpaket_i_obuchenie.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 11.429127899999912,
+        "input_tokens": 1013,
+        "output_tokens": 42
+      },
+      {
+        "id": "q22",
+        "scenario": "ru->ru",
+        "question": "Сколько длится испытательный срок?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "socpaket_i_obuchenie.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.8440585136413574,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7858792543411255,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.7813625335693359,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.7773172855377197,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#0",
+            "score": 0.7726229429244995,
+            "excerpt": "Положение о рабочем времени и отпусках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Рабочее время Рабочая неделя составляет 40 часов, с понедельника по пятни"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Испытательный срок для новых сотрудников длится три месяца [1].",
+        "answer": "Испытательный срок для новых сотрудников длится три месяца [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "socpaket_i_obuchenie.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 21.482132199999796,
+        "input_tokens": 893,
+        "output_tokens": 15
+      },
+      {
+        "id": "q23",
+        "scenario": "ru->ru",
+        "question": "Оплачивает ли компания курсы повышения квалификации?",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "socpaket_i_obuchenie.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.8469051122665405,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#2",
+            "score": 0.8230862617492676,
+            "excerpt": "После окончания курса сотрудник передаёт копию сертификата в отдел кадров. 5. Изучение языков Сотрудники могут бесплатно посещать занятия по английскому и кыргы"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#0",
+            "score": 0.8177430033683777,
+            "excerpt": "Социальный пакет и обучение сотрудников ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Медицинская страховка После окончания испытательного срока сотрудник пол"
+          },
+          {
+            "chunk": "komandirovki.txt#0",
+            "score": 0.7802534103393555,
+            "excerpt": "Положение о служебных командировках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Оформление командировки Командировка оформляется приказом директора на основ"
+          },
+          {
+            "chunk": "komandirovki.txt#2",
+            "score": 0.7768151164054871,
+            "excerpt": "Для поездок в Каракол, Нарын и Талас используется служебный автомобиль или междугородное такси. 5. Отчёт о командировке После возвращения сотрудник в течение тр"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Да, компания ежегодно оплачивает сотруднику профессиональное обучение на сумму до 40 000 сом [1]. Курс необходимо согласовать с руководителем до его начала, а после окончания передать копию сертификата в отдел кадров [1][2].",
+        "answer": "Да, компания ежегодно оплачивает сотруднику профессиональное обучение на сумму до 40 000 сом [1]. Курс необходимо согласовать с руководителем до его начала, а после окончания передать копию сертификата в отдел кадров [1][2].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "socpaket_i_obuchenie.txt#1",
+          "socpaket_i_obuchenie.txt#2"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 11.204534499999681,
+        "input_tokens": 889,
+        "output_tokens": 58
+      },
+      {
+        "id": "q24",
+        "scenario": "en->ru",
+        "question": "are there free language classes",
+        "answerable": true,
+        "facts": [],
+        "relevant": [
+          "socpaket_i_obuchenie.txt#2"
+        ],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie.txt#2",
+            "score": 0.7985259294509888,
+            "excerpt": "После окончания курса сотрудник передаёт копию сертификата в отдел кадров. 5. Изучение языков Сотрудники могут бесплатно посещать занятия по английскому и кыргы"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Yes, employees can attend free English and Kyrgyz language classes [1].",
+        "answer": "Yes, employees can attend free English and Kyrgyz language classes [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "socpaket_i_obuchenie.txt#2"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "English",
+        "answer_language": "English",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 13.501516400000583,
+        "input_tokens": 298,
+        "output_tokens": 14
+      },
+      {
+        "id": "q25",
+        "scenario": "ru->ru",
+        "question": "Какой бюджет на корпоратив?",
+        "answerable": false,
+        "facts": [],
+        "relevant": [],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.7766027450561523,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7734048366546631,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "komandirovki.txt#0",
+            "score": 0.7714930772781372,
+            "excerpt": "Положение о служебных командировках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Оформление командировки Командировка оформляется приказом директора на основ"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.7695276141166687,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7661210298538208,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: В предоставленных документах нет информации о бюджете на корпоратив.",
+        "answer": "В предоставленных документах нет информации о бюджете на корпоратив.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": null,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 16.915200299999924,
+        "input_tokens": 887,
+        "output_tokens": 18
+      },
+      {
+        "id": "q26",
+        "scenario": "ru->ru",
+        "question": "Какой пароль от Wi-Fi в офисе?",
+        "answerable": false,
+        "facts": [],
+        "relevant": [],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#0",
+            "score": 0.8233519196510315,
+            "excerpt": "Правила информационной безопасности ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Пароли Пароль от рабочей учётной записи должен содержать не менее 12 символо"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.8202242255210876,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.8075030446052551,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.7764995098114014,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7720126509666443,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: Предоставленные документы не содержат информации о пароле от Wi-Fi в офисе.",
+        "answer": "Предоставленные документы не содержат информации о пароле от Wi-Fi в офисе.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": null,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 21.253212300000087,
+        "input_tokens": 866,
+        "output_tokens": 24
+      },
+      {
+        "id": "q27",
+        "scenario": "ru->ru",
+        "question": "Как зовут директора компании?",
+        "answerable": false,
+        "facts": [],
+        "relevant": [],
+        "retrieved": [
+          {
+            "chunk": "komandirovki.txt#0",
+            "score": 0.7534321546554565,
+            "excerpt": "Положение о служебных командировках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Оформление командировки Командировка оформляется приказом директора на основ"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.7503260374069214,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: В предоставленных документах не указано имя директора компании.",
+        "answer": "В предоставленных документах не указано имя директора компании.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": null,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 11.74106220000067,
+        "input_tokens": 487,
+        "output_tokens": 16
+      },
+      {
+        "id": "q28",
+        "scenario": "ru->ru",
+        "question": "Компенсирует ли компания абонемент в спортзал?",
+        "answerable": false,
+        "facts": [],
+        "relevant": [],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie.txt#0",
+            "score": 0.7910960912704468,
+            "excerpt": "Социальный пакет и обучение сотрудников ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Медицинская страховка После окончания испытательного срока сотрудник пол"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.7906354665756226,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          },
+          {
+            "chunk": "komandirovki.txt#2",
+            "score": 0.7686734199523926,
+            "excerpt": "Для поездок в Каракол, Нарын и Талас используется служебный автомобиль или междугородное такси. 5. Отчёт о командировке После возвращения сотрудник в течение тр"
+          },
+          {
+            "chunk": "komandirovki.txt#0",
+            "score": 0.7677134275436401,
+            "excerpt": "Положение о служебных командировках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Оформление командировки Командировка оформляется приказом директора на основ"
+          },
+          {
+            "chunk": "komandirovki.txt#1",
+            "score": 0.7665131092071533,
+            "excerpt": "Суточные выплачиваются до начала поездки. 3. Проживание Лимит на проживание в гостинице в Бишкеке составляет 4 500 сом за ночь. Лимит на проживание в Оше, Карак"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: Предоставленные документы не содержат информации о компенсации абонемента в спортзал.",
+        "answer": "Предоставленные документы не содержат информации о компенсации абонемента в спортзал.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": null,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 14.06565529999989,
+        "input_tokens": 967,
+        "output_tokens": 23
+      },
+      {
+        "id": "q29",
+        "scenario": "en->ru",
+        "question": "How much does parking near the office cost?",
+        "answerable": false,
+        "facts": [],
+        "relevant": [],
+        "retrieved": [],
+        "llm_called": false,
+        "error": null,
+        "reply": "",
+        "answer": "",
+        "refused": true,
+        "refusal_kind": "retrieval",
+        "cited": [],
+        "citation_hit": null,
+        "citations_outside": 0,
+        "expected_language": "English",
+        "answer_language": null,
+        "language_match": null,
+        "literal_facts": {},
+        "latency_s": null,
+        "input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "id": "ky-ky-01",
+        "scenario": "ky->ky",
+        "question": "Жыл сайынкы өргүү канча күн?",
+        "answerable": true,
+        "facts": [
+          "28 календардык күн"
+        ],
+        "relevant": [
+          "otpusk_i_rabochee_vremya_ky.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#1",
+            "score": 0.8528777360916138,
+            "excerpt": "2. Аралыктан иштөө Кызматкер жумасына эки күндөн ашык эмес үйдөн иштей алат. Аралыктан иштөө күнүнө өтүнмөнү жетекчиге мурунку жумушчу күндүн саат 17:00ден кечи"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#2",
+            "score": 0.8315350413322449,
+            "excerpt": "Өргүүнү бөлүктөргө бөлүүгө болот, бирок бөлүктөрдүн бири 14 календардык күндөн кыска болбошу керек. Өргүү алуу тууралуу арыз кадрлар бөлүмүнө өргүү башталганга "
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#1",
+            "score": 0.807390570640564,
+            "excerpt": "Үй-бүлө мүчөлөрүн өз эсебинен 30 пайыз арзандатуу менен камсыздандырууга кошууга болот. 2. Тамактануу Компания ар бир иштелген күн үчүн түшкү тамакка 250 сом өл"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#0",
+            "score": 0.8063256740570068,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) иш убактысы жана өргүүлөр жөнүндө жобосу 1. Иш убактысы Жумушчу жума дүйшөмбүдөн жумага чейин 40 саатты түзө"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#2",
+            "score": 0.7983828186988831,
+            "excerpt": "4. Окутуу Компания жыл сайын кызматкердин кесиптик окуусуна 40 000 сомго чейин төлөп берет. Курсту окуу башталганга чейин жетекчи менен макулдашуу керек. Курс а"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Жыл сайынкы акы төлөнүүчү өргүү 28 календардык күндү түзөт [1].",
+        "answer": "Жыл сайынкы акы төлөнүүчү өргүү 28 календардык күндү түзөт [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "otpusk_i_rabochee_vremya_ky.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {
+          "28 календардык күн": true
+        },
+        "latency_s": 11.921974800000498,
+        "input_tokens": 1296,
+        "output_tokens": 28
+      },
+      {
+        "id": "ky-ky-02",
+        "scenario": "ky->ky",
+        "question": "Иш куну саат канчада башталат?",
+        "answerable": true,
+        "facts": [
+          "9:00"
+        ],
+        "relevant": [
+          "otpusk_i_rabochee_vremya_ky.txt#0"
+        ],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#0",
+            "score": 0.830722451210022,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) иш убактысы жана өргүүлөр жөнүндө жобосу 1. Иш убактысы Жумушчу жума дүйшөмбүдөн жумага чейин 40 саатты түзө"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#1",
+            "score": 0.8158813118934631,
+            "excerpt": "2. Аралыктан иштөө Кызматкер жумасына эки күндөн ашык эмес үйдөн иштей алат. Аралыктан иштөө күнүнө өтүнмөнү жетекчиге мурунку жумушчу күндүн саат 17:00ден кечи"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#2",
+            "score": 0.8082811832427979,
+            "excerpt": "Өргүүнү бөлүктөргө бөлүүгө болот, бирок бөлүктөрдүн бири 14 календардык күндөн кыска болбошу керек. Өргүү алуу тууралуу арыз кадрлар бөлүмүнө өргүү башталганга "
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#2",
+            "score": 0.804874837398529,
+            "excerpt": "Жумуш ордунан кетип жатканда экранды бөгөттөө керек. Жумушчу файлдар флешкаларда эмес, корпоративдик булуттагы сактагычта гана сакталат. 5. Инциденттер Коопсузд"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#1",
+            "score": 0.8039366006851196,
+            "excerpt": "Үй-бүлө мүчөлөрүн өз эсебинен 30 пайыз арзандатуу менен камсыздандырууга кошууга болот. 2. Тамактануу Компания ар бир иштелген күн үчүн түшкү тамакка 250 сом өл"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Рабочий день начинается в 9:00, но по согласованию с руководителем сотрудник может начать рабочий день в промежутке с 8:00 до 10:00 [1].",
+        "answer": "Рабочий день начинается в 9:00, но по согласованию с руководителем сотрудник может начать рабочий день в промежутке с 8:00 до 10:00 [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "otpusk_i_rabochee_vremya_ky.txt#0"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Russian",
+        "language_match": false,
+        "literal_facts": {
+          "9:00": true
+        },
+        "latency_s": 14.585618899999645,
+        "input_tokens": 1257,
+        "output_tokens": 43
+      },
+      {
+        "id": "ky-ky-03",
+        "scenario": "ky->ky",
+        "question": "Сырсөздү канча убакытта бир алмаштыруу керек?",
+        "answerable": true,
+        "facts": [
+          "90 күн"
+        ],
+        "relevant": [
+          "informacionnaya_bezopasnost_ky.txt#0"
+        ],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#0",
+            "score": 0.808150589466095,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) маалыматтык коопсуздук эрежелери 1. Сырсөздөр Жумушчу эсептик жазуунун сырсөзү тамгаларды жана сандарды камт"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#2",
+            "score": 0.8074896335601807,
+            "excerpt": "Жумуш ордунан кетип жатканда экранды бөгөттөө керек. Жумушчу файлдар флешкаларда эмес, корпоративдик булуттагы сактагычта гана сакталат. 5. Инциденттер Коопсузд"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#1",
+            "score": 0.7960541248321533,
+            "excerpt": "Телефон жоголгон учурда кирүү мүмкүнчүлүгүн бөгөттөө үчүн бир сааттын ичинде IT-бөлүмгө 0312 000 111 номери боюнча кабарлоо керек. 3. Электрондук почта Тааныш э"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#2",
+            "score": 0.7934706807136536,
+            "excerpt": "Өргүүнү бөлүктөргө бөлүүгө болот, бирок бөлүктөрдүн бири 14 календардык күндөн кыска болбошу керек. Өргүү алуу тууралуу арыз кадрлар бөлүмүнө өргүү башталганга "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#1",
+            "score": 0.7900656461715698,
+            "excerpt": "2. Аралыктан иштөө Кызматкер жумасына эки күндөн ашык эмес үйдөн иштей алат. Аралыктан иштөө күнүнө өтүнмөнү жетекчиге мурунку жумушчу күндүн саат 17:00ден кечи"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Сырсөздү ар 90 күн сайын алмаштыруу керек [1].",
+        "answer": "Сырсөздү ар 90 күн сайын алмаштыруу керек [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "informacionnaya_bezopasnost_ky.txt#0"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {
+          "90 күн": true
+        },
+        "latency_s": 13.79423289999977,
+        "input_tokens": 1222,
+        "output_tokens": 20
+      },
+      {
+        "id": "ky-ky-04",
+        "scenario": "ky->ky",
+        "question": "Бишкектеги мейманкананын бир түнү үчүн чек канча?",
+        "answerable": true,
+        "facts": [
+          "4 500 сом"
+        ],
+        "relevant": [
+          "komandirovki_ky.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "komandirovki_ky.txt#1",
+            "score": 0.8320613503456116,
+            "excerpt": "Суткалык акы сапар башталганга чейин төлөнөт. 3. Жашоо Бишкектеги мейманканада жашоонун чеги бир түнгө 4 500 сомду түзөт. Ош, Каракол жана Кыргызстандын башка ш"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#1",
+            "score": 0.8045139312744141,
+            "excerpt": "Үй-бүлө мүчөлөрүн өз эсебинен 30 пайыз арзандатуу менен камсыздандырууга кошууга болот. 2. Тамактануу Компания ар бир иштелген күн үчүн түшкү тамакка 250 сом өл"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#2",
+            "score": 0.7962219715118408,
+            "excerpt": "Өргүүнү бөлүктөргө бөлүүгө болот, бирок бөлүктөрдүн бири 14 календардык күндөн кыска болбошу керек. Өргүү алуу тууралуу арыз кадрлар бөлүмүнө өргүү башталганга "
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#1",
+            "score": 0.7932817935943604,
+            "excerpt": "Телефон жоголгон учурда кирүү мүмкүнчүлүгүн бөгөттөө үчүн бир сааттын ичинде IT-бөлүмгө 0312 000 111 номери боюнча кабарлоо керек. 3. Электрондук почта Тааныш э"
+          },
+          {
+            "chunk": "komandirovki_ky.txt#2",
+            "score": 0.7871266603469849,
+            "excerpt": "4. Транспорт Бишкек менен Оштун ортосундагы сапарлар үчүн эконом-класстагы учак колдонулат. Каракол, Нарын жана Таласка баруу үчүн кызматтык унаа же шаар аралык"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Бишкектеги мейманканада жашоонун чеги бир түнгө 4 500 сомду түзөт [1].",
+        "answer": "Бишкектеги мейманканада жашоонун чеги бир түнгө 4 500 сомду түзөт [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "komandirovki_ky.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {
+          "4 500 сом": true
+        },
+        "latency_s": 14.267720599999848,
+        "input_tokens": 1244,
+        "output_tokens": 32
+      },
+      {
+        "id": "ky-ky-05",
+        "scenario": "ky->ky",
+        "question": "Сыноо мөөнөтү канча убакытка созулат?",
+        "answerable": true,
+        "facts": [
+          "үч ай"
+        ],
+        "relevant": [
+          "socpaket_i_obuchenie_ky.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#1",
+            "score": 0.8352736234664917,
+            "excerpt": "Үй-бүлө мүчөлөрүн өз эсебинен 30 пайыз арзандатуу менен камсыздандырууга кошууга болот. 2. Тамактануу Компания ар бир иштелген күн үчүн түшкү тамакка 250 сом өл"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#2",
+            "score": 0.8003724217414856,
+            "excerpt": "4. Окутуу Компания жыл сайын кызматкердин кесиптик окуусуна 40 000 сомго чейин төлөп берет. Курсту окуу башталганга чейин жетекчи менен макулдашуу керек. Курс а"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#2",
+            "score": 0.799418032169342,
+            "excerpt": "Өргүүнү бөлүктөргө бөлүүгө болот, бирок бөлүктөрдүн бири 14 календардык күндөн кыска болбошу керек. Өргүү алуу тууралуу арыз кадрлар бөлүмүнө өргүү башталганга "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#0",
+            "score": 0.7966477274894714,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) иш убактысы жана өргүүлөр жөнүндө жобосу 1. Иш убактысы Жумушчу жума дүйшөмбүдөн жумага чейин 40 саатты түзө"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#2",
+            "score": 0.7954293489456177,
+            "excerpt": "Жумуш ордунан кетип жатканда экранды бөгөттөө керек. Жумушчу файлдар флешкаларда эмес, корпоративдик булуттагы сактагычта гана сакталат. 5. Инциденттер Коопсузд"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Жаңы кызматкерлер үчүн сыноо мөөнөтү үч айга созулат [1].",
+        "answer": "Жаңы кызматкерлер үчүн сыноо мөөнөтү үч айга созулат [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "socpaket_i_obuchenie_ky.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {
+          "үч ай": true
+        },
+        "latency_s": 12.562232599999334,
+        "input_tokens": 1212,
+        "output_tokens": 26
+      },
+      {
+        "id": "ky-ky-06",
+        "scenario": "ky->ky",
+        "question": "Тушку тамакка компенсация беришеби?",
+        "answerable": true,
+        "facts": [
+          "250 сом",
+          "иштелген күн"
+        ],
+        "relevant": [
+          "socpaket_i_obuchenie_ky.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#1",
+            "score": 0.8293170928955078,
+            "excerpt": "Үй-бүлө мүчөлөрүн өз эсебинен 30 пайыз арзандатуу менен камсыздандырууга кошууга болот. 2. Тамактануу Компания ар бир иштелген күн үчүн түшкү тамакка 250 сом өл"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#1",
+            "score": 0.7904260158538818,
+            "excerpt": "Телефон жоголгон учурда кирүү мүмкүнчүлүгүн бөгөттөө үчүн бир сааттын ичинде IT-бөлүмгө 0312 000 111 номери боюнча кабарлоо керек. 3. Электрондук почта Тааныш э"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#0",
+            "score": 0.7895216941833496,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) кызматкерлеринин социалдык пакети жана окутуу 1. Медициналык камсыздандыруу Сыноо мөөнөтү аяктагандан кийин "
+          },
+          {
+            "chunk": "komandirovki_ky.txt#0",
+            "score": 0.7881645560264587,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) кызматтык иш сапарлары жөнүндө жобосу 1. Иш сапарын тариздөө Иш сапары жетекчинин кызматтык катынын негизинд"
+          },
+          {
+            "chunk": "komandirovki_ky.txt#1",
+            "score": 0.7872425317764282,
+            "excerpt": "Суткалык акы сапар башталганга чейин төлөнөт. 3. Жашоо Бишкектеги мейманканада жашоонун чеги бир түнгө 4 500 сомду түзөт. Ош, Каракол жана Кыргызстандын башка ш"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Да, компания выплачивает компенсацию за обед в размере 250 сомов за каждый отработанный день [1]. Компенсация начисляется вместе с заработной платой [1].",
+        "answer": "Да, компания выплачивает компенсацию за обед в размере 250 сомов за каждый отработанный день [1]. Компенсация начисляется вместе с заработной платой [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "socpaket_i_obuchenie_ky.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Russian",
+        "language_match": false,
+        "literal_facts": {
+          "250 сом": true,
+          "иштелген күн": false
+        },
+        "latency_s": 13.395735699999932,
+        "input_tokens": 1266,
+        "output_tokens": 44
+      },
+      {
+        "id": "ky-ky-07",
+        "scenario": "ky->ky",
+        "question": "Үйдөн жумасына канча күн иштөөгө болот?",
+        "answerable": true,
+        "facts": [
+          "эки күн"
+        ],
+        "relevant": [
+          "otpusk_i_rabochee_vremya_ky.txt#0",
+          "otpusk_i_rabochee_vremya_ky.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#1",
+            "score": 0.8419772386550903,
+            "excerpt": "2. Аралыктан иштөө Кызматкер жумасына эки күндөн ашык эмес үйдөн иштей алат. Аралыктан иштөө күнүнө өтүнмөнү жетекчиге мурунку жумушчу күндүн саат 17:00ден кечи"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#0",
+            "score": 0.8255864977836609,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) иш убактысы жана өргүүлөр жөнүндө жобосу 1. Иш убактысы Жумушчу жума дүйшөмбүдөн жумага чейин 40 саатты түзө"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#1",
+            "score": 0.8168430924415588,
+            "excerpt": "Үй-бүлө мүчөлөрүн өз эсебинен 30 пайыз арзандатуу менен камсыздандырууга кошууга болот. 2. Тамактануу Компания ар бир иштелген күн үчүн түшкү тамакка 250 сом өл"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#2",
+            "score": 0.7995398044586182,
+            "excerpt": "4. Окутуу Компания жыл сайын кызматкердин кесиптик окуусуна 40 000 сомго чейин төлөп берет. Курсту окуу башталганга чейин жетекчи менен макулдашуу керек. Курс а"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#2",
+            "score": 0.7984861135482788,
+            "excerpt": "Өргүүнү бөлүктөргө бөлүүгө болот, бирок бөлүктөрдүн бири 14 календардык күндөн кыска болбошу керек. Өргүү алуу тууралуу арыз кадрлар бөлүмүнө өргүү башталганга "
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Кызматкер жумасына эки күндөн ашык эмес үйдөн иштей алат [1][2].",
+        "answer": "Кызматкер жумасына эки күндөн ашык эмес үйдөн иштей алат [1][2].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "otpusk_i_rabochee_vremya_ky.txt#1",
+          "otpusk_i_rabochee_vremya_ky.txt#0"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {
+          "эки күн": true
+        },
+        "latency_s": 3.189046799991047,
+        "input_tokens": 1298,
+        "output_tokens": 28
+      },
+      {
+        "id": "ky-ky-08",
+        "scenario": "ky->ky",
+        "question": "Телефонумду жоготуп алдым, эмне кылыш керек?",
+        "answerable": true,
+        "facts": [
+          "бир саат",
+          "0312 000 111"
+        ],
+        "relevant": [
+          "informacionnaya_bezopasnost_ky.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#1",
+            "score": 0.8025710582733154,
+            "excerpt": "Телефон жоголгон учурда кирүү мүмкүнчүлүгүн бөгөттөө үчүн бир сааттын ичинде IT-бөлүмгө 0312 000 111 номери боюнча кабарлоо керек. 3. Электрондук почта Тааныш э"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#2",
+            "score": 0.7670079469680786,
+            "excerpt": "Жумуш ордунан кетип жатканда экранды бөгөттөө керек. Жумушчу файлдар флешкаларда эмес, корпоративдик булуттагы сактагычта гана сакталат. 5. Инциденттер Коопсузд"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#3",
+            "score": 0.7577458620071411,
+            "excerpt": "5. Ооруу Ооруп калган учурда кызматкер ошол эле күнү бул тууралуу жетекчисине телефон аркылуу же жумушчу чатта билдирет. Убактылуу эмгекке жарамсыздык баракчасы"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Телефон жоголгон учурда кирүү мүмкүнчүлүгүн бөгөттөө үчүн бир сааттын ичинде IT-бөлүмгө 0312 000 111 номери боюнча кабарлоо керек [1].",
+        "answer": "Телефон жоголгон учурда кирүү мүмкүнчүлүгүн бөгөттөө үчүн бир сааттын ичинде IT-бөлүмгө 0312 000 111 номери боюнча кабарлоо керек [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "informacionnaya_bezopasnost_ky.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {
+          "бир саат": true,
+          "0312 000 111": true
+        },
+        "latency_s": 1.4174208999902476,
+        "input_tokens": 729,
+        "output_tokens": 57
+      },
+      {
+        "id": "ky-ru-01",
+        "scenario": "ky->ru",
+        "question": "Чет өлкөгө иш сапарында суткалык акы канча?",
+        "answerable": true,
+        "facts": [
+          "3 500 сом"
+        ],
+        "relevant": [
+          "komandirovki.txt#0"
+        ],
+        "retrieved": [
+          {
+            "chunk": "komandirovki.txt#0",
+            "score": 0.7885016798973083,
+            "excerpt": "Положение о служебных командировках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Оформление командировки Командировка оформляется приказом директора на основ"
+          },
+          {
+            "chunk": "komandirovki.txt#2",
+            "score": 0.7868268489837646,
+            "excerpt": "Для поездок в Каракол, Нарын и Талас используется служебный автомобиль или междугородное такси. 5. Отчёт о командировке После возвращения сотрудник в течение тр"
+          },
+          {
+            "chunk": "komandirovki.txt#1",
+            "score": 0.7861635684967041,
+            "excerpt": "Суточные выплачиваются до начала поездки. 3. Проживание Лимит на проживание в гостинице в Бишкеке составляет 4 500 сом за ночь. Лимит на проживание в Оше, Карак"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.7804847955703735,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7767351865768433,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Чет өлкөгө иш сапары үчүн суткалык акы күнүнө 3 500 сомду түзөт [1].",
+        "answer": "Чет өлкөгө иш сапары үчүн суткалык акы күнүнө 3 500 сомду түзөт [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "komandirovki.txt#0"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {
+          "3 500 сом": true
+        },
+        "latency_s": 16.933228700014297,
+        "input_tokens": 957,
+        "output_tokens": 31,
+        "error_message": null
+      },
+      {
+        "id": "ky-ru-02",
+        "scenario": "ky->ru",
+        "question": "Ошко эмне менен барабыз?",
+        "answerable": true,
+        "facts": [
+          "самолёт / учак",
+          "эконом-класс"
+        ],
+        "relevant": [
+          "komandirovki.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "komandirovki.txt#1",
+            "score": 0.7742507457733154,
+            "excerpt": "Суточные выплачиваются до начала поездки. 3. Проживание Лимит на проживание в гостинице в Бишкеке составляет 4 500 сом за ночь. Лимит на проживание в Оше, Карак"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7586700916290283,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#0",
+            "score": 0.7549267411231995,
+            "excerpt": "Социальный пакет и обучение сотрудников ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Медицинская страховка После окончания испытательного срока сотрудник пол"
+          },
+          {
+            "chunk": "komandirovki.txt#2",
+            "score": 0.7533197402954102,
+            "excerpt": "Для поездок в Каракол, Нарын и Талас используется служебный автомобиль или междугородное такси. 5. Отчёт о командировке После возвращения сотрудник в течение тр"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.7522262334823608,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Бишкек менен Оштун ортосундагы сапарлар үчүн эконом-класстагы учак колдонулат [1].",
+        "answer": "Бишкек менен Оштун ортосундагы сапарлар үчүн эконом-класстагы учак колдонулат [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "komandirovki.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {
+          "самолёт / учак": true,
+          "эконом-класс": true
+        },
+        "latency_s": 28.094931700004963,
+        "input_tokens": 926,
+        "output_tokens": 31,
+        "error_message": null
+      },
+      {
+        "id": "ky-ru-03",
+        "scenario": "ky->ru",
+        "question": "Ооруп калсам эмне кылышым керек?",
+        "answerable": true,
+        "facts": [
+          "same day: tell the manager by phone or work chat",
+          "sick-leave certificate to HR within 3 working days after returning"
+        ],
+        "relevant": [
+          "otpusk_i_rabochee_vremya.txt#3"
+        ],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7647292017936707,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.7500633001327515,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: Берилген документтерде сиз ооруп калганда эмне кылуу керектиги тууралуу маалымат камтылган эмес.",
+        "answer": "Берилген документтерде сиз ооруп калганда эмне кылуу керектиги тууралуу маалымат камтылган эмес.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": false,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 8.705324200011091,
+        "input_tokens": 475,
+        "output_tokens": 35,
+        "error_message": null
+      },
+      {
+        "id": "ky-ru-04",
+        "scenario": "ky->ru",
+        "question": "Сырсөз канча белгиден турушу керек?",
+        "answerable": true,
+        "facts": [
+          "12"
+        ],
+        "relevant": [
+          "informacionnaya_bezopasnost.txt#0"
+        ],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#0",
+            "score": 0.7769618034362793,
+            "excerpt": "Правила информационной безопасности ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Пароли Пароль от рабочей учётной записи должен содержать не менее 12 символо"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7663429975509644,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.7615320682525635,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Жумушчу аккаунттун сырсөзү кеминде 12 белгиден турушу керек [1].",
+        "answer": "Жумушчу аккаунттун сырсөзү кеминде 12 белгиден турушу керек [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "informacionnaya_bezopasnost.txt#0"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {
+          "12": true
+        },
+        "latency_s": 27.36794200001168,
+        "input_tokens": 624,
+        "output_tokens": 28,
+        "error_message": null
+      },
+      {
+        "id": "ky-ru-05",
+        "scenario": "ky->ru",
+        "question": "Аванстык отчетту качан тапшырыш керек?",
+        "answerable": true,
+        "facts": [
+          "3 working days after returning",
+          "to accounting"
+        ],
+        "relevant": [
+          "komandirovki.txt#2"
+        ],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7815026640892029,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.7686089873313904,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.7660256624221802,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.7653511762619019,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7629631757736206,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: Берилген документтерде аванстык отчетту тапшыруу мөөнөтү тууралуу маалымат камтылган эмес.",
+        "answer": "Берилген документтерде аванстык отчетту тапшыруу мөөнөтү тууралуу маалымат камтылган эмес.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": false,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 10.46604899999511,
+        "input_tokens": 843,
+        "output_tokens": 36
+      },
+      {
+        "id": "ky-ru-06",
+        "scenario": "ky->ru",
+        "question": "Окууга компания жылына канча акча төлөйт?",
+        "answerable": true,
+        "facts": [
+          "40 000 сом"
+        ],
+        "relevant": [
+          "socpaket_i_obuchenie.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.7838828563690186,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#2",
+            "score": 0.7727397084236145,
+            "excerpt": "После окончания курса сотрудник передаёт копию сертификата в отдел кадров. 5. Изучение языков Сотрудники могут бесплатно посещать занятия по английскому и кыргы"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#0",
+            "score": 0.7651730179786682,
+            "excerpt": "Социальный пакет и обучение сотрудников ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Медицинская страховка После окончания испытательного срока сотрудник пол"
+          },
+          {
+            "chunk": "komandirovki.txt#1",
+            "score": 0.7507653832435608,
+            "excerpt": "Суточные выплачиваются до начала поездки. 3. Проживание Лимит на проживание в гостинице в Бишкеке составляет 4 500 сом за ночь. Лимит на проживание в Оше, Карак"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7502686977386475,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Компания кызматкерге кесиптик окутуу үчүн жылына 40 000 сомго чейин төлөйт [1].",
+        "answer": "Компания кызматкерге кесиптик окутуу үчүн жылына 40 000 сомго чейин төлөйт [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "socpaket_i_obuchenie.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {
+          "40 000 сом": true
+        },
+        "latency_s": 24.119634099974064,
+        "input_tokens": 942,
+        "output_tokens": 34,
+        "error_message": null
+      },
+      {
+        "id": "ky-ru-07",
+        "scenario": "ky->ru",
+        "question": "Майрам күнү иштесем, эмне болот?",
+        "answerable": true,
+        "facts": [
+          "another day off",
+          "within a month"
+        ],
+        "relevant": [
+          "otpusk_i_rabochee_vremya.txt#2"
+        ],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7699942588806152,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.769189715385437,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.7611768245697021,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7563012838363647,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#0",
+            "score": 0.7511596083641052,
+            "excerpt": "Положение о рабочем времени и отпусках ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Рабочее время Рабочая неделя составляет 40 часов, с понедельника по пятни"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Майрам күнү жетекчинин өтүнүчү менен иштесеңиз, бир айдын ичинде сизге башка эс алуу күнү берилет [2].",
+        "answer": "Майрам күнү жетекчинин өтүнүчү менен иштесеңиз, бир айдын ичинде сизге башка эс алуу күнү берилет [2].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "otpusk_i_rabochee_vremya.txt#2"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 12.281891099992208,
+        "input_tokens": 861,
+        "output_tokens": 40,
+        "error_message": null
+      },
+      {
+        "id": "ky-ru-08",
+        "scenario": "ky->ru",
+        "question": "Англис тилин бекер окуса болобу?",
+        "answerable": true,
+        "facts": [
+          "free",
+          "twice a week",
+          "after 18:00"
+        ],
+        "relevant": [
+          "socpaket_i_obuchenie.txt#2"
+        ],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie.txt#2",
+            "score": 0.8002014756202698,
+            "excerpt": "После окончания курса сотрудник передаёт копию сертификата в отдел кадров. 5. Изучение языков Сотрудники могут бесплатно посещать занятия по английскому и кыргы"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Ооба, кызматкерлер англис тили боюнча сабактарды акысыз катыша алышат [1].",
+        "answer": "Ооба, кызматкерлер англис тили боюнча сабактарды акысыз катыша алышат [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "socpaket_i_obuchenie.txt#2"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Russian",
+        "language_match": false,
+        "literal_facts": {},
+        "latency_s": 1.1665367000096012,
+        "input_tokens": 304,
+        "output_tokens": 27,
+        "error_message": null
+      },
+      {
+        "id": "ru-ky-01",
+        "scenario": "ru->ky",
+        "question": "Можно ли разделить отпуск на части?",
+        "answerable": true,
+        "facts": [
+          "yes",
+          "one part at least 14 calendar days"
+        ],
+        "relevant": [
+          "otpusk_i_rabochee_vremya_ky.txt#1",
+          "otpusk_i_rabochee_vremya_ky.txt#2"
+        ],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#2",
+            "score": 0.8021975755691528,
+            "excerpt": "Өргүүнү бөлүктөргө бөлүүгө болот, бирок бөлүктөрдүн бири 14 календардык күндөн кыска болбошу керек. Өргүү алуу тууралуу арыз кадрлар бөлүмүнө өргүү башталганга "
+          },
+          {
+            "chunk": "komandirovki_ky.txt#0",
+            "score": 0.7646420001983643,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) кызматтык иш сапарлары жөнүндө жобосу 1. Иш сапарын тариздөө Иш сапары жетекчинин кызматтык катынын негизинд"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#1",
+            "score": 0.7618629932403564,
+            "excerpt": "2. Аралыктан иштөө Кызматкер жумасына эки күндөн ашык эмес үйдөн иштей алат. Аралыктан иштөө күнүнө өтүнмөнү жетекчиге мурунку жумушчу күндүн саат 17:00ден кечи"
+          },
+          {
+            "chunk": "komandirovki_ky.txt#2",
+            "score": 0.7595493793487549,
+            "excerpt": "4. Транспорт Бишкек менен Оштун ортосундагы сапарлар үчүн эконом-класстагы учак колдонулат. Каракол, Нарын жана Таласка баруу үчүн кызматтык унаа же шаар аралык"
+          },
+          {
+            "chunk": "komandirovki_ky.txt#1",
+            "score": 0.7594454288482666,
+            "excerpt": "Суткалык акы сапар башталганга чейин төлөнөт. 3. Жашоо Бишкектеги мейманканада жашоонун чеги бир түнгө 4 500 сомду түзөт. Ош, Каракол жана Кыргызстандын башка ш"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Да, отпуск можно разделить на части, но одна из частей должна быть не менее 14 календарных дней [1][3].",
+        "answer": "Да, отпуск можно разделить на части, но одна из частей должна быть не менее 14 календарных дней [1][3].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "otpusk_i_rabochee_vremya_ky.txt#2",
+          "otpusk_i_rabochee_vremya_ky.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 13.118056900013471,
+        "input_tokens": 1246,
+        "output_tokens": 28,
+        "error_message": null
+      },
+      {
+        "id": "ru-ky-02",
+        "scenario": "ru->ky",
+        "question": "Куда отправить подозрительное письмо?",
+        "answerable": true,
+        "facts": [
+          "security@example.kg",
+          "delete from mailbox"
+        ],
+        "relevant": [
+          "informacionnaya_bezopasnost_ky.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#1",
+            "score": 0.7840719223022461,
+            "excerpt": "Телефон жоголгон учурда кирүү мүмкүнчүлүгүн бөгөттөө үчүн бир сааттын ичинде IT-бөлүмгө 0312 000 111 номери боюнча кабарлоо керек. 3. Электрондук почта Тааныш э"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#2",
+            "score": 0.7701188325881958,
+            "excerpt": "Жумуш ордунан кетип жатканда экранды бөгөттөө керек. Жумушчу файлдар флешкаларда эмес, корпоративдик булуттагы сактагычта гана сакталат. 5. Инциденттер Коопсузд"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#0",
+            "score": 0.7653988599777222,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) маалыматтык коопсуздук эрежелери 1. Сырсөздөр Жумушчу эсептик жазуунун сырсөзү тамгаларды жана сандарды камт"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#3",
+            "score": 0.7568712830543518,
+            "excerpt": "5. Ооруу Ооруп калган учурда кызматкер ошол эле күнү бул тууралуу жетекчисине телефон аркылуу же жумушчу чатта билдирет. Убактылуу эмгекке жарамсыздык баракчасы"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Подозрительное письмо нужно переслать на адрес security@example.kg и удалить из почтового ящика [1].",
+        "answer": "Подозрительное письмо нужно переслать на адрес security@example.kg и удалить из почтового ящика [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "informacionnaya_bezopasnost_ky.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {
+          "security@example.kg": true
+        },
+        "latency_s": 13.681412800011458,
+        "input_tokens": 921,
+        "output_tokens": 26,
+        "error_message": null
+      },
+      {
+        "id": "ru-ky-03",
+        "scenario": "ru->ky",
+        "question": "Кто бронирует билеты и гостиницу для командировки?",
+        "answerable": true,
+        "facts": [
+          "офис-менеджер"
+        ],
+        "relevant": [
+          "komandirovki_ky.txt#0"
+        ],
+        "retrieved": [
+          {
+            "chunk": "komandirovki_ky.txt#0",
+            "score": 0.7654427886009216,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) кызматтык иш сапарлары жөнүндө жобосу 1. Иш сапарын тариздөө Иш сапары жетекчинин кызматтык катынын негизинд"
+          },
+          {
+            "chunk": "komandirovki_ky.txt#1",
+            "score": 0.763184666633606,
+            "excerpt": "Суткалык акы сапар башталганга чейин төлөнөт. 3. Жашоо Бишкектеги мейманканада жашоонун чеги бир түнгө 4 500 сомду түзөт. Ош, Каракол жана Кыргызстандын башка ш"
+          },
+          {
+            "chunk": "komandirovki_ky.txt#2",
+            "score": 0.7583640813827515,
+            "excerpt": "4. Транспорт Бишкек менен Оштун ортосундагы сапарлар үчүн эконом-класстагы учак колдонулат. Каракол, Нарын жана Таласка баруу үчүн кызматтык унаа же шаар аралык"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#0",
+            "score": 0.7541404366493225,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) кызматкерлеринин социалдык пакети жана окутуу 1. Медициналык камсыздандыруу Сыноо мөөнөтү аяктагандан кийин "
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#2",
+            "score": 0.7522106170654297,
+            "excerpt": "4. Окутуу Компания жыл сайын кызматкердин кесиптик окуусуна 40 000 сомго чейин төлөп берет. Курсту окуу башталганга чейин жетекчи менен макулдашуу керек. Курс а"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Билеты и гостиницу для командировки бронирует офис-менеджер [1].",
+        "answer": "Билеты и гостиницу для командировки бронирует офис-менеджер [1].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "komandirovki_ky.txt#0"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {
+          "офис-менеджер": true
+        },
+        "latency_s": 29.441346600011457,
+        "input_tokens": 1206,
+        "output_tokens": 18,
+        "error_message": null
+      },
+      {
+        "id": "ru-ky-04",
+        "scenario": "ru->ky",
+        "question": "Можно ли включить членов семьи в медицинскую страховку?",
+        "answerable": true,
+        "facts": [
+          "yes, at own expense",
+          "30% discount"
+        ],
+        "relevant": [
+          "socpaket_i_obuchenie_ky.txt#0",
+          "socpaket_i_obuchenie_ky.txt#1"
+        ],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#0",
+            "score": 0.8012685179710388,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) кызматкерлеринин социалдык пакети жана окутуу 1. Медициналык камсыздандыруу Сыноо мөөнөтү аяктагандан кийин "
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#1",
+            "score": 0.7866896986961365,
+            "excerpt": "Үй-бүлө мүчөлөрүн өз эсебинен 30 пайыз арзандатуу менен камсыздандырууга кошууга болот. 2. Тамактануу Компания ар бир иштелген күн үчүн түшкү тамакка 250 сом өл"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#2",
+            "score": 0.7568563222885132,
+            "excerpt": "Өргүүнү бөлүктөргө бөлүүгө болот, бирок бөлүктөрдүн бири 14 календардык күндөн кыска болбошу керек. Өргүү алуу тууралуу арыз кадрлар бөлүмүнө өргүү башталганга "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#3",
+            "score": 0.7545181512832642,
+            "excerpt": "5. Ооруу Ооруп калган учурда кызматкер ошол эле күнү бул тууралуу жетекчисине телефон аркылуу же жумушчу чатта билдирет. Убактылуу эмгекке жарамсыздык баракчасы"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#1",
+            "score": 0.7535133361816406,
+            "excerpt": "2. Аралыктан иштөө Кызматкер жумасына эки күндөн ашык эмес үйдөн иштей алат. Аралыктан иштөө күнүнө өтүнмөнү жетекчиге мурунку жумушчу күндүн саат 17:00ден кечи"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "Да, членов семьи можно включить в медицинскую страховку за свой счет со скидкой 30 процентов [1][2].",
+        "answer": "Да, членов семьи можно включить в медицинскую страховку за свой счет со скидкой 30 процентов [1][2].",
+        "refused": false,
+        "refusal_kind": null,
+        "cited": [
+          "socpaket_i_obuchenie_ky.txt#0",
+          "socpaket_i_obuchenie_ky.txt#1"
+        ],
+        "citation_hit": true,
+        "citations_outside": 0,
+        "expected_language": "Russian",
+        "answer_language": "Russian",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 2.1133865999872796,
+        "input_tokens": 1189,
+        "output_tokens": 29
+      },
+      {
+        "id": "ky-none-01@ky",
+        "scenario": "ky->ky",
+        "question": "Декреттик өргүү канча күнгө берилет?",
+        "answerable": false,
+        "facts": [
+          "refusal: not covered by the documents"
+        ],
+        "relevant": [],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#2",
+            "score": 0.8479522466659546,
+            "excerpt": "Өргүүнү бөлүктөргө бөлүүгө болот, бирок бөлүктөрдүн бири 14 календардык күндөн кыска болбошу керек. Өргүү алуу тууралуу арыз кадрлар бөлүмүнө өргүү башталганга "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#1",
+            "score": 0.834357500076294,
+            "excerpt": "2. Аралыктан иштөө Кызматкер жумасына эки күндөн ашык эмес үйдөн иштей алат. Аралыктан иштөө күнүнө өтүнмөнү жетекчиге мурунку жумушчу күндүн саат 17:00ден кечи"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#1",
+            "score": 0.81400465965271,
+            "excerpt": "Үй-бүлө мүчөлөрүн өз эсебинен 30 пайыз арзандатуу менен камсыздандырууга кошууга болот. 2. Тамактануу Компания ар бир иштелген күн үчүн түшкү тамакка 250 сом өл"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#0",
+            "score": 0.8092596530914307,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) иш убактысы жана өргүүлөр жөнүндө жобосу 1. Иш убактысы Жумушчу жума дүйшөмбүдөн жумага чейин 40 саатты түзө"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#2",
+            "score": 0.7978130578994751,
+            "excerpt": "Жумуш ордунан кетип жатканда экранды бөгөттөө керек. Жумушчу файлдар флешкаларда эмес, корпоративдик булуттагы сактагычта гана сакталат. 5. Инциденттер Коопсузд"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: Берилген документтерде декреттик өргүү тууралуу маалымат камтылган эмес.",
+        "answer": "Берилген документтерде декреттик өргүү тууралуу маалымат камтылган эмес.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": null,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 7.614127200009534,
+        "input_tokens": 1260,
+        "output_tokens": 29
+      },
+      {
+        "id": "ky-none-01@ru",
+        "scenario": "ky->ru",
+        "question": "Декреттик өргүү канча күнгө берилет?",
+        "answerable": false,
+        "facts": [
+          "refusal: not covered by the documents"
+        ],
+        "relevant": [],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.8081439733505249,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7980389595031738,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#3",
+            "score": 0.7833908796310425,
+            "excerpt": "5. Болезнь При болезни сотрудник в тот же день сообщает об этом руководителю по телефону или в рабочем чате. Листок временной нетрудоспособности нужно передать "
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.7755235433578491,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.7703205347061157,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: Берилген документтерде бул тууралуу маалымат камтылган эмес.",
+        "answer": "Берилген документтерде бул тууралуу маалымат камтылган эмес.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": null,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Russian",
+        "language_match": false,
+        "literal_facts": {},
+        "latency_s": 2.3580458000069484,
+        "input_tokens": 827,
+        "output_tokens": 23,
+        "error_message": null
+      },
+      {
+        "id": "ky-none-02@ky",
+        "scenario": "ky->ky",
+        "question": "Эмгек акы айына канча жолу төлөнөт?",
+        "answerable": false,
+        "facts": [
+          "refusal: not covered by the documents"
+        ],
+        "relevant": [],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#1",
+            "score": 0.8380613327026367,
+            "excerpt": "Үй-бүлө мүчөлөрүн өз эсебинен 30 пайыз арзандатуу менен камсыздандырууга кошууга болот. 2. Тамактануу Компания ар бир иштелген күн үчүн түшкү тамакка 250 сом өл"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#1",
+            "score": 0.8313687443733215,
+            "excerpt": "2. Аралыктан иштөө Кызматкер жумасына эки күндөн ашык эмес үйдөн иштей алат. Аралыктан иштөө күнүнө өтүнмөнү жетекчиге мурунку жумушчу күндүн саат 17:00ден кечи"
+          },
+          {
+            "chunk": "komandirovki_ky.txt#0",
+            "score": 0.8243100643157959,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) кызматтык иш сапарлары жөнүндө жобосу 1. Иш сапарын тариздөө Иш сапары жетекчинин кызматтык катынын негизинд"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#2",
+            "score": 0.8181331157684326,
+            "excerpt": "4. Окутуу Компания жыл сайын кызматкердин кесиптик окуусуна 40 000 сомго чейин төлөп берет. Курсту окуу башталганга чейин жетекчи менен макулдашуу керек. Курс а"
+          },
+          {
+            "chunk": "komandirovki_ky.txt#1",
+            "score": 0.81679767370224,
+            "excerpt": "Суткалык акы сапар башталганга чейин төлөнөт. 3. Жашоо Бишкектеги мейманканада жашоонун чеги бир түнгө 4 500 сомду түзөт. Ош, Каракол жана Кыргызстандын башка ш"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: Берилген документтерде эмгек акы айына канча жолу төлөнөрү жөнүндө маалымат камтылган эмес.",
+        "answer": "Берилген документтерде эмгек акы айына канча жолу төлөнөрү жөнүндө маалымат камтылган эмес.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": null,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 43.182765400008066,
+        "input_tokens": 1282,
+        "output_tokens": 35,
+        "error_message": null
+      },
+      {
+        "id": "ky-none-02@ru",
+        "scenario": "ky->ru",
+        "question": "Эмгек акы айына канча жолу төлөнөт?",
+        "answerable": false,
+        "facts": [
+          "refusal: not covered by the documents"
+        ],
+        "relevant": [],
+        "retrieved": [
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#1",
+            "score": 0.7886912226676941,
+            "excerpt": "2. Удалённая работа Сотрудник может работать из дома не более двух дней в неделю. Заявку на удалённый день нужно отправить руководителю не позднее 17:00 предыду"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.7852654457092285,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#0",
+            "score": 0.7719944715499878,
+            "excerpt": "Социальный пакет и обучение сотрудников ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Медицинская страховка После окончания испытательного срока сотрудник пол"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.7711301445960999,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#2",
+            "score": 0.7692174911499023,
+            "excerpt": "После окончания курса сотрудник передаёт копию сертификата в отдел кадров. 5. Изучение языков Сотрудники могут бесплатно посещать занятия по английскому и кыргы"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: Берилген документтерде бул суроого жооп жок.",
+        "answer": "Берилген документтерде бул суроого жооп жок.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": null,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 2.0034027000074275,
+        "input_tokens": 900,
+        "output_tokens": 18,
+        "error_message": null
+      },
+      {
+        "id": "ky-none-03@ky",
+        "scenario": "ky->ky",
+        "question": "Офистин жанында унаа коюуга болобу?",
+        "answerable": false,
+        "facts": [
+          "refusal: not covered by the documents"
+        ],
+        "relevant": [],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#2",
+            "score": 0.7941287755966187,
+            "excerpt": "Жумуш ордунан кетип жатканда экранды бөгөттөө керек. Жумушчу файлдар флешкаларда эмес, корпоративдик булуттагы сактагычта гана сакталат. 5. Инциденттер Коопсузд"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#1",
+            "score": 0.7928780317306519,
+            "excerpt": "Телефон жоголгон учурда кирүү мүмкүнчүлүгүн бөгөттөө үчүн бир сааттын ичинде IT-бөлүмгө 0312 000 111 номери боюнча кабарлоо керек. 3. Электрондук почта Тааныш э"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya_ky.txt#2",
+            "score": 0.7739605903625488,
+            "excerpt": "Өргүүнү бөлүктөргө бөлүүгө болот, бирок бөлүктөрдүн бири 14 календардык күндөн кыска болбошу керек. Өргүү алуу тууралуу арыз кадрлар бөлүмүнө өргүү башталганга "
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#1",
+            "score": 0.7723857164382935,
+            "excerpt": "Үй-бүлө мүчөлөрүн өз эсебинен 30 пайыз арзандатуу менен камсыздандырууга кошууга болот. 2. Тамактануу Компания ар бир иштелген күн үчүн түшкү тамакка 250 сом өл"
+          },
+          {
+            "chunk": "komandirovki_ky.txt#2",
+            "score": 0.7701035737991333,
+            "excerpt": "4. Транспорт Бишкек менен Оштун ортосундагы сапарлар үчүн эконом-класстагы учак колдонулат. Каракол, Нарын жана Таласка баруу үчүн кызматтык унаа же шаар аралык"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: Берилген документтерде офистин жанында унаа коюу тууралуу маалымат жок.",
+        "answer": "Берилген документтерде офистин жанында унаа коюу тууралуу маалымат жок.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": null,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 4.037686700001359,
+        "input_tokens": 1199,
+        "output_tokens": 28,
+        "error_message": null
+      },
+      {
+        "id": "ky-none-03@ru",
+        "scenario": "ky->ru",
+        "question": "Офистин жанында унаа коюуга болобу?",
+        "answerable": false,
+        "facts": [
+          "refusal: not covered by the documents"
+        ],
+        "relevant": [],
+        "retrieved": [
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#2",
+            "score": 0.77154940366745,
+            "excerpt": "Уходя с рабочего места, нужно блокировать экран. Рабочие файлы хранятся только в корпоративном облачном хранилище, а не на флешках. 5. Инциденты О любом инциден"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.7633954286575317,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: Берилген документтерде офистин жанында унаа коюу жөнүндө маалымат жок.",
+        "answer": "Берилген документтерде офистин жанында унаа коюу жөнүндө маалымат жок.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": null,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 22.11462130001746,
+        "input_tokens": 478,
+        "output_tokens": 26,
+        "error_message": null
+      },
+      {
+        "id": "ky-none-04@ky",
+        "scenario": "ky->ky",
+        "question": "Кызматкерлерге спорт залга абонемент төлөнүп берилеби?",
+        "answerable": false,
+        "facts": [
+          "refusal: not covered by the documents"
+        ],
+        "relevant": [],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#1",
+            "score": 0.8156578540802002,
+            "excerpt": "Үй-бүлө мүчөлөрүн өз эсебинен 30 пайыз арзандатуу менен камсыздандырууга кошууга болот. 2. Тамактануу Компания ар бир иштелген күн үчүн түшкү тамакка 250 сом өл"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#0",
+            "score": 0.799629807472229,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) кызматкерлеринин социалдык пакети жана окутуу 1. Медициналык камсыздандыруу Сыноо мөөнөтү аяктагандан кийин "
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost_ky.txt#1",
+            "score": 0.7910196781158447,
+            "excerpt": "Телефон жоголгон учурда кирүү мүмкүнчүлүгүн бөгөттөө үчүн бир сааттын ичинде IT-бөлүмгө 0312 000 111 номери боюнча кабарлоо керек. 3. Электрондук почта Тааныш э"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie_ky.txt#2",
+            "score": 0.7907914519309998,
+            "excerpt": "4. Окутуу Компания жыл сайын кызматкердин кесиптик окуусуна 40 000 сомго чейин төлөп берет. Курсту окуу башталганга чейин жетекчи менен макулдашуу керек. Курс а"
+          },
+          {
+            "chunk": "komandirovki_ky.txt#0",
+            "score": 0.7903525233268738,
+            "excerpt": "«Ала-Тоо Сервис» ЖЧКнын (ойдон чыгарылган компания) кызматтык иш сапарлары жөнүндө жобосу 1. Иш сапарын тариздөө Иш сапары жетекчинин кызматтык катынын негизинд"
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: Берилген документтерде кызматкерлерге спорт залга абонемент төлөнүп берилери тууралуу маалымат жок.",
+        "answer": "Берилген документтерде кызматкерлерге спорт залга абонемент төлөнүп берилери тууралуу маалымат жок.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": null,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Kyrgyz",
+        "language_match": true,
+        "literal_facts": {},
+        "latency_s": 2.0578958000114653,
+        "input_tokens": 1273,
+        "output_tokens": 38,
+        "error_message": null
+      },
+      {
+        "id": "ky-none-04@ru",
+        "scenario": "ky->ru",
+        "question": "Кызматкерлерге спорт залга абонемент төлөнүп берилеби?",
+        "answerable": false,
+        "facts": [
+          "refusal: not covered by the documents"
+        ],
+        "relevant": [],
+        "retrieved": [
+          {
+            "chunk": "socpaket_i_obuchenie.txt#0",
+            "score": 0.7704480886459351,
+            "excerpt": "Социальный пакет и обучение сотрудников ОсОО «Ала-Тоо Сервис» (вымышленная компания) 1. Медицинская страховка После окончания испытательного срока сотрудник пол"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#1",
+            "score": 0.7701499462127686,
+            "excerpt": "Компенсация начисляется вместе с зарплатой. 3. Испытательный срок Испытательный срок для новых сотрудников длится три месяца. В первую неделю за новым сотрудник"
+          },
+          {
+            "chunk": "socpaket_i_obuchenie.txt#2",
+            "score": 0.7673035860061646,
+            "excerpt": "После окончания курса сотрудник передаёт копию сертификата в отдел кадров. 5. Изучение языков Сотрудники могут бесплатно посещать занятия по английскому и кыргы"
+          },
+          {
+            "chunk": "informacionnaya_bezopasnost.txt#1",
+            "score": 0.7570132613182068,
+            "excerpt": "При утере телефона нужно в течение одного часа сообщить в IT-отдел по номеру 0312 000 111, чтобы заблокировать доступ. 3. Электронная почта Не открывайте вложен"
+          },
+          {
+            "chunk": "otpusk_i_rabochee_vremya.txt#2",
+            "score": 0.7562462091445923,
+            "excerpt": "Отпуск можно разделить на части, но одна из частей должна быть не короче 14 календарных дней. Заявление на отпуск подаётся в отдел кадров не позднее чем за две "
+          }
+        ],
+        "llm_called": true,
+        "error": null,
+        "reply": "NO_ANSWER: Берилген документтерде бул тууралуу маалымат камтылган эмес.",
+        "answer": "Берилген документтерде бул тууралуу маалымат камтылган эмес.",
+        "refused": true,
+        "refusal_kind": "no_answer",
+        "cited": [],
+        "citation_hit": null,
+        "citations_outside": 0,
+        "expected_language": "Kyrgyz",
+        "answer_language": "Russian",
+        "language_match": false,
+        "literal_facts": {},
+        "latency_s": 1.934214000008069,
+        "input_tokens": 905,
+        "output_tokens": 23,
+        "error_message": null
+      }
+    ],
+    "cost": {
+      "usd": 0.0,
+      "max_usd": 0.1,
+      "price_per_mtok": {
+        "input": 0.0,
+        "output": 0.0
+      },
+      "input_tokens": 52192,
+      "output_tokens": 1692,
+      "calls_with_estimated_usage": 0
+    }
+  },
+  "embedding_model": "intfloat/multilingual-e5-base",
+  "embedding_prefixes": {
+    "query": "query: ",
+    "passage": "passage: "
+  },
+  "embedding_dim": 768,
+  "model_load_s": 106.35598789999494,
+  "chunking": {
+    "max_chars": 500,
+    "overlap_chars": 100
+  }
+}

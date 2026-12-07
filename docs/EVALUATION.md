@@ -52,7 +52,7 @@ The eval set (`data/eval/eval_set.json`) has 53 questions: 44 answerable and 9 u
 - **Recommended next tests:**
   - ~~Run the same eval with `multilingual-e5-base` and `bge-m3`~~: done, see [Embedding model comparison](#embedding-model-comparison).
   - Only after that, consider per-pair thresholds.
-  - Run `--llm` on the Kyrgyz questions to measure real refusals.
+  - ~~Run `--llm` on the Kyrgyz questions to measure real refusals~~: done, see [LLM-level evaluation](#llm-level-evaluation).
   - Add en-corpus questions so the en index gets tested.
 
 ## Limitations
@@ -130,3 +130,66 @@ Switching the default is a separate change:
 - re-check `MIN_SCORE` with `--llm`.
 
 The same small-dataset limitations listed above apply: one question moves a Kyrgyz scenario's Hit@1 by 12–25 points.
+
+## LLM-level evaluation
+
+- **Model:** `gemini-3.6-flash` through Google's OpenAI-compatible endpoint (`LLM_PROVIDER=gemini`), free tier.
+- **Settings:** temperature 0, `LLM_EFFORT=low`, `TOP_K=5`, `MIN_SCORE=0.75`.
+- **Retrieval:** `intfloat/multilingual-e5-base`, `max_chars=500`, `overlap_chars=100`.
+- **Dates:**
+  - The free tier allows 20 requests per model per day, so the 57 cases ran in 5 daily batches: 2026-11-29, 11-30, 12-01, 12-02 and 12-07.
+  - A case was saved only when it got an answer without an error. Failed attempts (timeouts, HTTP 503) were retried in a later batch.
+  - All batches used the same model id and settings. The run is still not a single-moment snapshot: Google may update a model behind the same id.
+- **Cost:** $0. The run used the free tier, and Google's own quota errors named it ("Free Tier"). 52,192 input and 1,692 output tokens, as reported by the API.
+- **Command:**
+  ```powershell
+  python -m document_search.evaluation --llm --price-in 0 --price-out 0 --bench-n 0 --checkpoint data/eval/llm_checkpoint_gemini-3.6-flash.jsonl --out data/eval/llm_report.json --answers-md docs/LLM_EVAL_ANSWERS.md
+  ```
+- **Outputs:** every answer is in [LLM_EVAL_ANSWERS.md](LLM_EVAL_ANSWERS.md). The raw records are in `data/eval/llm_checkpoint_gemini-3.6-flash.jsonl` and `data/eval/llm_report.json`.
+
+Unlike the retrieval-only tables above, a refusal here means the whole pipeline showed no answer. Either no passage cleared `MIN_SCORE`, or the model replied `NO_ANSWER`, or its reply had no valid citation.
+
+| Scenario | Cases (answerable / unanswerable) | CorrectRefusal | FalseRefusal | Citation hit | Answer language: automatic | Answer language: manual | Literal facts |
+|---|---|---|---|---|---|---|---|
+| ru→ru | 25 (21 / 4) | 4/4 | 0/21 | 21/21 | 25/25 | 25/25 | – |
+| en→ru | 4 (3 / 1) | 1/1 | 0/3 | 3/3 | 3/3 | 3/3 | – |
+| ky→ky | 12 (8 / 4) | 4/4 | 0/8 | 8/8 | 10/12 | 10/12 | 9/10 |
+| ky→ru | 12 (8 / 4) | 4/4 | **2/8** | 6/6 | 9/12 | 12/12 | 5/5 |
+| ru→ky | 4 (4 / 0) | – | 0/4 | 4/4 | 4/4 | 4/4 | 2/2 |
+| **overall** | 57 (44 / 13) | **13/13** | **2/44** | **42/42** | 51/56 | **54/56** | 16/17 |
+
+How to read the columns:
+- **Citation hit** counts the answered questions where at least one cited passage is a relevant one. No reply cited a passage outside the retrieved set.
+- **Answer language: automatic** comes from the script/word detector the app uses. **Answer language: manual** is my reading of the 56 replies; the one case without a reply is the retrieval refusal.
+- **Literal facts** are substring checks of the short expected facts (numbers, e-mails, Kyrgyz phrases). The ru→ru and en→ru questions have no such facts in the eval set, hence "–".
+- **Latency:** the mean was 18.5 s over the 56 model calls, from 1.2 s to 140.6 s on the free tier. Failed attempts are not included.
+
+### Observations
+
+- **Unanswerable Kyrgyz questions are refused: 8/8.** That covers all 4 questions against both the ky and the ru corpus. Every refusal came from the model (`NO_ANSWER`), each with a one-line explanation in Kyrgyz. Retrieval alone would have refused none of them: their top-1 scores were 0.77–0.85, all above `MIN_SCORE`. This confirms the retrieval baseline's conclusion that refusal has to come from the LLM step. Across all scenarios, 13/13 unanswerable cases were refused. Only one of them (q29, parking, en→ru) was stopped by `MIN_SCORE` before the model was called.
+- **Kyrgyz questions are mostly answered in Kyrgyz.** That includes the ky→ru cases, where the model translated Russian passages into Kyrgyz. Two ky→ky questions were answered in Russian:
+  - "Иш куну саат канчада башталат?" and "Тушку тамакка компенсация беришеби?" were typed without ң/ө/ү and contain none of the detector's Kyrgyz words.
+  - So `detect_language()` classified them as Russian, and the prompt's language reminder told the model to answer in Russian. The model followed that instruction. **The cause is our detector, not the model.**
+  - The same detector also misreads three Kyrgyz *replies* as Russian. The automatic metric therefore shows 51/56, while the manual check finds 54/56.
+- **No hallucinated facts found.**
+  - Every answered question cites a relevant passage (42/42).
+  - Every number, time and phone number in the 42 answers appears in the passages they cite; this was an automated check.
+  - A manual read of all answers against the expected facts found no invented content. The one literal-fact miss (`иштелген күн`, ky-ky-06) is the Russian-language answer above; the fact itself is right.
+  - The answers were not checked word by word against every source.
+- **Weakest scenario: ky→ru, with FalseRefusal 2/8.** "Ооруп калсам эмне кылышым керек?" (sick leave) and "Аванстык отчетту качан тапшырыш керек?" (advance report deadline) were refused. In both cases the relevant passage was not among the passages the model received:
+  - For the sick-leave question, only 2 passages cleared `MIN_SCORE`, both from the IT-security document.
+  - For the advance-report question, the 5 retrieved passages were all from other documents.
+  - Given those sources, `NO_ANSWER` was the correct reply. These are retrieval misses, the same ky→ru weak spot as in the retrieval tables. No embedding model tested ranks the sick-leave question's relevant passage first.
+- **Same-language and Russian-question scenarios are clean.** ru→ru, en→ru and ru→ky have 0 false refusals, a 100% citation hit rate and the right answer language. That includes ru→ky, where Kyrgyz passages were answered in Russian.
+
+### Limitations
+
+- **The dataset is small.** It has 57 cases from 53 questions, with 4–12 cases per scenario. One case moves a Kyrgyz scenario by 8–25 points.
+- **One model, free tier.** The model is `gemini-3.6-flash` only, at temperature 0 and over 5 days. The results may not carry over to other models or to a paid tier. The free-tier latency and errors (timeouts, HTTP 503 "high demand") say nothing about the app itself.
+- **AI-written Kyrgyz.** The Kyrgyz documents and questions were written by AI and reviewed by one native speaker, and the manual language check was mine. Real employees' Kyrgyz, especially typed without ң/ө/ү, may differ.
+- **Literal-fact checks cover only 17 short facts.** The rest of the answer quality rests on the manual read.
+
+### Recommended next steps
+
+- **Fix the language detector** for Kyrgyz typed without ң/ө/ү, for example by matching word stems (`канча-`, `-бы`/`-би` questions) instead of whole words. This would fix both the answer-language reminder and the automatic metric.
+- **Improve ky→ru retrieval.** Options are query translation or a multilingual reranker, and a larger Kyrgyz cross-lingual set to measure the gain.
