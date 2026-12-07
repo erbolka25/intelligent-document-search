@@ -18,7 +18,7 @@ question ─► embedding ─► top-k chunks ─► LLM (OpenAI or Anthropic) w
 | API | FastAPI + Pydantic. Static HTML/JS UI at `/`, sign-in page at `/login` |
 | Embeddings | `intfloat/multilingual-e5-base`: multilingual (incl. Russian and Kyrgyz), 768-dim, runs on CPU. Chosen over e5-small and bge-m3 in [docs/EVALUATION.md](docs/EVALUATION.md#embedding-model-comparison) |
 | Vector index | FAISS `IndexFlatIP` or NumPy brute force (both exact cosine search), saved to `data/index/<backend>/` |
-| LLM | OpenAI (default provider) or Anthropic, chosen with `LLM_PROVIDER`. The key comes from `.env` only |
+| LLM | OpenAI (default provider), Anthropic or Google Gemini (free tier, via its OpenAI-compatible endpoint), chosen with `LLM_PROVIDER`. The key comes from `.env` only |
 | UI languages | Russian (default) and English, from `src/document_search/api/static/i18n.json` |
 
 ## Quick start (Windows, PowerShell)
@@ -145,10 +145,10 @@ All settings come from environment variables or `.env` in the project root (see 
 | `SESSION_SECRET` | random per start | Signs session cookies. Set a long random string, e.g. `python -c "import secrets; print(secrets.token_urlsafe(32))"`. If unset, every restart signs everyone out |
 | `SESSION_MAX_AGE_S` | `28800` | Session lifetime (8 h) |
 | `COOKIE_SECURE` | `auto` | `auto` marks the cookie Secure when the request came over HTTPS |
-| `LLM_PROVIDER` | `openai` | `openai`, `anthropic` or `none` (`none` = passages only) |
-| `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | empty | The key for the chosen provider. Missing key = passages only |
-| `LLM_MODEL` | provider default | Empty means `gpt-6-luna` (OpenAI) or `claude-opus-5-5` (Anthropic). The demo was tested with `gpt-4o-mini` |
-| `LLM_EFFORT` | `low` | `low`…`max`, for models that support reasoning effort. Higher means slower but more thorough |
+| `LLM_PROVIDER` | `openai` | `openai`, `anthropic`, `gemini` or `none` (`none` = passages only). `gemini` calls `https://generativelanguage.googleapis.com/v1beta/openai/` through the OpenAI SDK. **Read the Gemini privacy note below** |
+| `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` | empty | The key for the chosen provider. Missing key = passages only. A free Gemini key comes from Google AI Studio |
+| `LLM_MODEL` | provider default | Empty means `gpt-6-luna` (OpenAI), `claude-opus-5-5` (Anthropic) or `gemini-flash-latest` (Gemini). The demo was tested with `gpt-4o-mini` |
+| `LLM_EFFORT` | `low` | `low`…`max`, for models that support reasoning effort. Higher means slower but more thorough. Gemini accepts up to `high`; `xhigh`/`max` are sent as `high` |
 | `LLM_MAX_TOKENS` / `LLM_TIMEOUT_S` | `4000` / `60` | |
 | `LOGIN_RATE_PER_MIN` | `5` | Sign-in attempts per IP per minute |
 | `ASK_RATE_PER_MIN` | `20` | `/ask` and `/search` calls per session per minute |
@@ -162,6 +162,8 @@ All settings come from environment variables or `.env` in the project root (see 
 | `CHUNK_MAX_CHARS` / `CHUNK_OVERLAP_CHARS` | `500` / `100` | |
 | `DATA_DIR` | `data` | Uploads and index location |
 | `LOG_LEVEL` | `INFO` | Logs are JSON lines, one per request |
+
+> **Privacy note: Gemini free tier.** On the free tier of the Gemini API, Google may use the prompts and responses you submit (including the document passages DocuMind sends as sources) to provide, improve and develop its products, and human reviewers may read them. **Do not process real or confidential documents with a free-tier key.** Use the free tier only with public or synthetic test documents such as `data/samples*`; for real documents, use a paid tier or another provider whose terms fit your data.
 
 ## Security
 
@@ -203,7 +205,7 @@ python -m document_search.evaluation --out data/eval/report.json
 
 `data/eval/eval_set.json` holds 53 questions: 44 answerable and 9 marked `"answerable": false`. Each question has a language (`q_lang`: ru, en, ky) and a target corpus (`corpus`): `data/samples` (ru), `data/samples_en` (en) or `data/samples_ky` (ky). Every corpus gets its own index. The command reports Recall@K, MRR, CorrectRefusal, FalseRefusal and the top-1 similarity score distribution, both overall and per scenario (question language → corpus, e.g. `ky->ru`). The unanswerable Kyrgyz questions are run against both the ky and the ru corpus. A chunk counts as relevant if it comes from the expected file and contains the expected text. This measures **retrieval only**, not the quality of LLM answers.
 
-By default a refusal means that no chunk cleared `MIN_SCORE`. With `--llm`, the ru-corpus questions also go through the full RAG pipeline (one API call each, so it costs money), and a refusal means the answer came back as not found. `--model`, `--query-prefix` and `--passage-prefix` evaluate another embedding model without changing the app's settings.
+By default a refusal means that no chunk cleared `MIN_SCORE`. With `--llm`, every case also goes through the full RAG pipeline (one API call each; costs money on paid providers), and a refusal means the answer came back as not found. `--llm-delay` keeps calls apart (default 6.5 s for `gemini`, to stay under the free tier's requests-per-minute limit; 0 otherwise), and an HTTP 429 is retried after 30 s, 60 s, … at most `--rate-limit-retries` times (default 3) before the run stops. A daily quota (the Gemini free tier allows about 20 requests per model per day) stops the run at once. So do `--max-consecutive-errors` (default 3) LLM errors in a row, such as timeouts or 503s while the provider is overloaded, because failed requests count against the quota too. With `--checkpoint FILE.jsonl`, every finished case is saved, and re-running the same command the next day skips them, so one model can be evaluated over several days. `--model`, `--query-prefix` and `--passage-prefix` evaluate another embedding model without changing the app's settings.
 
 The results, observations and limitations are in **[docs/EVALUATION.md](docs/EVALUATION.md)**.
 
