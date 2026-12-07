@@ -20,7 +20,11 @@ def _project_root() -> Path:
 PROJECT_ROOT = _project_root()
 ENV_FILE = PROJECT_ROOT / ".env"
 
-DEFAULT_MODELS = {"openai": "gpt-6-luna", "anthropic": "claude-opus-5-5"}
+DEFAULT_MODELS = {
+    "openai": "gpt-6-luna",
+    "anthropic": "claude-opus-5-5",
+    "gemini": "gemini-flash-latest",
+}
 
 
 class Settings(BaseSettings):
@@ -54,9 +58,11 @@ class Settings(BaseSettings):
     min_score: float = 0.75
 
     # Generation (no provider or no key -> retrieval-only mode)
-    llm_provider: Literal["openai", "anthropic", "none"] = "openai"
+    # gemini = Google's OpenAI-compatible endpoint (free tier available; see README privacy note)
+    llm_provider: Literal["openai", "anthropic", "gemini", "none"] = "openai"
     openai_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
     llm_model: str = ""  # empty -> provider default from DEFAULT_MODELS
     llm_effort: Literal["low", "medium", "high", "xhigh", "max"] = "low"
     llm_max_tokens: int = 4000
@@ -98,9 +104,11 @@ class Settings(BaseSettings):
 
     def llm_api_key(self) -> str | None:
         """The key for the selected provider, or None when it is missing or blank."""
-        secret = {"openai": self.openai_api_key, "anthropic": self.anthropic_api_key}.get(
-            self.llm_provider
-        )
+        secret = {
+            "openai": self.openai_api_key,
+            "anthropic": self.anthropic_api_key,
+            "gemini": self.gemini_api_key,
+        }.get(self.llm_provider)
         value = secret.get_secret_value().strip() if secret else ""
         return value or None
 

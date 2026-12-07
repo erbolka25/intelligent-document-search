@@ -64,3 +64,22 @@
 - Verification, offline, without `--llm`:
   - The eval with the new default gives Hit@1 41/44, MRR 0.951, with every top-1 chunk and score identical to the e5-base comparison run.
   - `uvicorn` (1 worker) against the existing `data/index/faiss` logged "re-embedding 13 chunks" and then "Re-embedded 13 chunks (dim 384 -> 768) and saved the index". `GET /health` returned 200 `{"status":"ok"}`, and the server was then stopped.
+
+## 2026-11-28 to 2026-12-07 — Task 6: LLM-level evaluation on the free Gemini API
+
+- Commit `acf38f2`: `--llm` runs all 57 cases and records refusal, citation hit, answer language and literal facts per case. It also tracks cost from the API's token usage and runs at temperature 0.
+- Commit `1e652cd`: `LLM_PROVIDER=gemini` with `GEMINI_API_KEY` reuses the OpenAI client with Google's OpenAI-compatible base URL. The README gets a privacy note: the free tier may use submitted content, so no real or confidential documents.
+  - The evaluation keeps at least 6.5 s between calls (`--llm-delay`) and retries HTTP 429 at most 3 times (`--rate-limit-retries`).
+- Model choice: `gemini-3.8-flash`, `gemini-3.7-flash` and `gemini-flash-latest` returned 503 "high demand" or timed out on the test call. `gemini-3.6-flash` answered, and the run used it.
+- The free tier allows **20 requests per model per day** (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`), and the full run needs 56 model calls. The first attempt reached case 21. I then misread the quota as a per-minute limit and started a second run, which overwrote the first one's answers (cost $0, but the quota was spent). Fixes:
+  - Commit `3492b1c`: a 429 that mentions "per day" maps to `quota` and stops the run instead of being retried.
+  - Commit `9128e12`: `--checkpoint FILE.jsonl` appends every finished case, and a re-run skips them. The file is tied to one model, top_k and MIN_SCORE.
+  - Commit `d461426`: for gemini, the OpenAI SDK runs with `max_retries=0` and a 60 s timeout. Its internal retries had turned one timed-out case into several requests.
+  - Commit `fc833a0`: the run stops after 3 consecutive LLM errors (`--max-consecutive-errors`). Each failed case records the SDK exception and HTTP status. On 12-01, 15 of 20 requests had failed with timeouts or 503s.
+- Batches saved 16, 19, 5, 10 and 7 cases (2026-11-29, 11-30, 12-01, 12-02 and 12-07). The total is 57/57 at $0, with 52,192 input and 1,692 output tokens.
+- Results, in [EVALUATION.md](EVALUATION.md#llm-level-evaluation):
+  - CorrectRefusal 13/13, including all 8 unanswerable Kyrgyz cases, refused by the model in Kyrgyz.
+  - FalseRefusal 2/44. Both are ky→ru retrieval misses: the relevant passage never reached the model.
+  - Citation hit 42/42. No number in an answer is missing from its cited passage.
+  - Answer language 54/56 by manual check (51/56 by the automatic detector). The 2 Russian answers to Kyrgyz questions come from `detect_language()` reading Kyrgyz typed without ң/ө/ү as Russian.
+- Every answer is in [LLM_EVAL_ANSWERS.md](LLM_EVAL_ANSWERS.md); the raw records are in `data/eval/llm_checkpoint_gemini-3.6-flash.jsonl` and `data/eval/llm_report.json`.

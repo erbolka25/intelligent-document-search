@@ -97,6 +97,10 @@ class LLMError(RuntimeError):
 class BaseLLMClient(ABC):
     provider: str = "unknown"
     model: str = ""
+    # Token usage of the most recent complete() call, as reported by the provider:
+    # {"input_tokens": int, "output_tokens": int}, or None when unknown.
+    last_usage: dict[str, int] | None = None
+    temperature: float | None = None
 
     @abstractmethod
     def complete(self, system: str, user: str) -> str:
@@ -274,14 +278,19 @@ class AnthropicClient(BaseLLMClient):
         effort: str = "low",
         max_tokens: int = 4000,
         timeout_s: float = 60.0,
+        temperature: float | None = None,
+        max_retries: int = 2,
     ) -> None:
         import anthropic
 
         self._anthropic = anthropic
-        self._client = anthropic.Anthropic(api_key=api_key, timeout=timeout_s, max_retries=2)
+        self._client = anthropic.Anthropic(
+            api_key=api_key, timeout=timeout_s, max_retries=max_retries
+        )
         self.model = model
         self.effort = effort
         self.max_tokens = max_tokens
+        self.temperature = temperature  # None: the provider default
 
     def complete(self, system: str, user: str) -> str:
         anthropic = self._anthropic
@@ -292,6 +301,9 @@ class AnthropicClient(BaseLLMClient):
             "messages": [{"role": "user", "content": user}],
             "output_config": {"effort": self.effort},
         }
+        if self.temperature is not None:
+            kwargs["temperature"] = self.temperature
+        self.last_usage = None
         if self.model in _FALLBACK_MODELS:
             kwargs["betas"] = ["server-side-fallback-2026-07-01"]
             kwargs["fallbacks"] = "default"
@@ -314,6 +326,12 @@ class AnthropicClient(BaseLLMClient):
                 "network", "Cannot reach the Anthropic API (network or timeout)."
             ) from exc
 
+        usage = getattr(response, "usage", None)
+        if usage is not None:
+            self.last_usage = {
+                "input_tokens": usage.input_tokens,
+                "output_tokens": usage.output_tokens,
+            }
         if response.stop_reason == "refusal":
             raise LLMError("refusal", "The model declined to answer this request.")
         text = "".join(b.text for b in response.content if b.type == "text")
@@ -330,6 +348,8 @@ class OpenAIClient(BaseLLMClient):
     """OpenAI models via the official SDK (Chat Completions API)."""
 
     provider = "openai"
+    label = "OpenAI"  # provider name in error messages
+    base_url: str | None = None  # None: the SDK default (api.openai.com)
 
     def __init__(
         self,
@@ -338,19 +358,31 @@ class OpenAIClient(BaseLLMClient):
         effort: str = "low",
         max_tokens: int = 4000,
         timeout_s: float = 60.0,
+        temperature: float | None = None,
+        max_retries: int = 2,
     ) -> None:
         import openai
 
         self._openai = openai
         # The SDK retries rate-limit, 5xx and connection errors with backoff.
-        self._client = openai.OpenAI(api_key=api_key, timeout=timeout_s, max_retries=2)
+        self._client = openai.OpenAI(
+            api_key=api_key, base_url=self.base_url, timeout=timeout_s, max_retries=max_retries
+        )
         self.model = model
         self.effort = effort
         self.max_tokens = max_tokens
+        # OpenAI reasoning models only accept the default temperature; None sends none.
+        self.temperature = temperature if self._accepts_temperature() else None
 
     def _supports_reasoning(self) -> bool:
         # The gpt-4 families predate reasoning_effort and reject the parameter.
         return not self.model.startswith(("gpt-4", "gpt-3"))
+
+    def _accepts_temperature(self) -> bool:
+        return not self._supports_reasoning()
+
+    def _reasoning_effort(self) -> str:
+        return self.effort
 
     def complete(self, system: str, user: str) -> str:
         openai = self._openai
@@ -364,24 +396,39 @@ class OpenAIClient(BaseLLMClient):
             "max_completion_tokens": self.max_tokens,
         }
         if self._supports_reasoning():
-            kwargs["reasoning_effort"] = self.effort
+            kwargs["reasoning_effort"] = self._reasoning_effort()
+        if self.temperature is not None:
+            kwargs["temperature"] = self.temperature
+        self.last_usage = None
         try:
             response = self._client.chat.completions.create(**kwargs)
         except openai.AuthenticationError as exc:
-            raise LLMError("auth", "OpenAI rejected the API key.") from exc
+            raise LLMError("auth", f"{self.label} rejected the API key.") from exc
         except openai.RateLimitError as exc:
-            code = "quota" if getattr(exc, "code", None) == "insufficient_quota" else "rate_limit"
-            raise LLMError(code, f"OpenAI {code} error.") from exc
+            # A daily quota (e.g. Gemini free tier "requests per day") does not clear by
+            # waiting a minute, so it is reported as quota and stops the evaluation.
+            daily = "per day" in str(exc).lower()
+            out_of_quota = getattr(exc, "code", None) == "insufficient_quota" or daily
+            code = "quota" if out_of_quota else "rate_limit"
+            raise LLMError(code, f"{self.label} {code} error.") from exc
         except openai.NotFoundError as exc:
-            raise LLMError("model", f"OpenAI model not found: {self.model}.") from exc
+            raise LLMError("model", f"{self.label} model not found: {self.model}.") from exc
         except openai.APIStatusError as exc:
             raise LLMError(
                 "api",
-                f"OpenAI API error {exc.status_code} (request {getattr(exc, 'request_id', None)}).",
+                f"{self.label} API error {exc.status_code} (request {getattr(exc, 'request_id', None)}).",
             ) from exc
         except openai.APIConnectionError as exc:  # includes APITimeoutError
-            raise LLMError("network", "Cannot reach the OpenAI API (network or timeout).") from exc
+            raise LLMError(
+                "network", f"Cannot reach the {self.label} API (network or timeout)."
+            ) from exc
 
+        usage = getattr(response, "usage", None)
+        if usage is not None:
+            self.last_usage = {
+                "input_tokens": usage.prompt_tokens,
+                "output_tokens": usage.completion_tokens,
+            }
         choice = response.choices[0]
         if getattr(choice.message, "refusal", None):
             raise LLMError("refusal", "The model declined to answer this request.")
@@ -391,6 +438,27 @@ class OpenAIClient(BaseLLMClient):
         return text
 
 
+class GeminiClient(OpenAIClient):
+    """Google Gemini through its OpenAI-compatible endpoint, reusing the OpenAI SDK.
+
+    The free tier may use submitted content to improve Google products: do not send
+    real or confidential documents with a free-tier key (see README)."""
+
+    provider = "gemini"
+    label = "Gemini"
+    base_url = "https://generativelanguage.googleapis.com/v1beta/openai/"
+
+    def _supports_reasoning(self) -> bool:
+        return True  # Gemini also accepts a temperature alongside reasoning_effort
+
+    def _reasoning_effort(self) -> str:
+        # The endpoint knows low/medium/high; map the stronger settings to high.
+        return "high" if self.effort in ("xhigh", "max") else self.effort
+
+    def _accepts_temperature(self) -> bool:
+        return True
+
+
 def build_llm_client(
     provider: str,
     api_key: str | None,
@@ -398,11 +466,16 @@ def build_llm_client(
     effort: str,
     max_tokens: int,
     timeout_s: float,
+    temperature: float | None = None,
+    max_retries: int = 2,
 ) -> BaseLLMClient | None:
-    """Create the client for ``provider``; None means retrieval-only mode."""
+    """Create the client for ``provider``; None means retrieval-only mode.
+
+    ``max_retries`` is the SDK's own retry count (rate limits, 5xx, timeouts)."""
     clients: dict[str, type[AnthropicClient | OpenAIClient]] = {
         "openai": OpenAIClient,
         "anthropic": AnthropicClient,
+        "gemini": GeminiClient,
     }
     if provider not in clients:
         logger.warning("LLM provider is '%s': /ask runs in retrieval-only mode", provider)
@@ -411,5 +484,11 @@ def build_llm_client(
         logger.warning("No API key for provider '%s': /ask runs in retrieval-only mode", provider)
         return None
     return clients[provider](
-        api_key=api_key, model=model, effort=effort, max_tokens=max_tokens, timeout_s=timeout_s
+        api_key=api_key,
+        model=model,
+        effort=effort,
+        max_tokens=max_tokens,
+        timeout_s=timeout_s,
+        temperature=temperature,
+        max_retries=max_retries,
     )
