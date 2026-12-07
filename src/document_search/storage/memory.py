@@ -124,6 +124,8 @@ class MemoryStore(DocumentStore):
     def add_document(
         self, record: DocumentRecord, chunks: list[Chunk], vectors: np.ndarray
     ) -> None:
+        # Re-adding replaces the document's chunks instead of duplicating them.
+        self.index.remove_document(record.doc_id)
         self.index.add(vectors, chunks)
         try:
             self.index.save(self.index_dir)
@@ -167,12 +169,18 @@ class MemoryStore(DocumentStore):
         min_score: float | None = None,
         document_ids: list[str] | None = None,
     ) -> list[SearchResult]:
-        if document_ids is None:
+        # Chunks of a document that is not ready (e.g. being re-processed) are skipped.
+        hidden = {d for d, r in self._records.items() if r.status != DocumentStatus.READY}
+        if document_ids is None and not hidden:
             return self.index.search(query_vector, top_k, min_score=min_score)
-        wanted = set(document_ids)
+        wanted = None if document_ids is None else set(document_ids)
         # Brute force over everything, then filter: fine at this index size.
         ranked = self.index.search(query_vector, len(self.index), min_score=min_score)
-        kept = [r for r in ranked if r.chunk.doc_id in wanted][:top_k]
+        kept = [
+            r
+            for r in ranked
+            if r.chunk.doc_id not in hidden and (wanted is None or r.chunk.doc_id in wanted)
+        ][:top_k]
         return [SearchResult(r.chunk, r.score, rank) for rank, r in enumerate(kept, 1)]
 
     def chunk_count(self) -> int:

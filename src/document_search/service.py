@@ -46,6 +46,7 @@ __all__ = [
     "EmbeddingError",
     "RagService",
     "build_service",
+    "create_store",
 ]
 
 
@@ -295,6 +296,20 @@ def ingested_pages(chunks: list) -> int | None:
     return max(pages) if pages else None
 
 
+def create_store(settings: Settings) -> DocumentStore:
+    """The storage backend selected by STORAGE_BACKEND."""
+    if settings.storage_backend == "postgres":
+        if settings.database_url is None or not settings.database_url.get_secret_value():
+            raise RuntimeError("STORAGE_BACKEND=postgres needs DATABASE_URL.")
+        from document_search.storage.pgvector import PgVectorStore  # needs psycopg
+
+        # The schema comes from `alembic upgrade head`, run before the app starts.
+        return PgVectorStore(
+            settings.database_url.get_secret_value(), pool_size=settings.db_pool_size
+        )
+    return MemoryStore(load_index(settings.index_backend, settings.index_dir), settings.index_dir)
+
+
 def build_service(settings: Settings) -> RagService:
     """Wire up real components from settings."""
     embedder = SentenceTransformerEmbedder(
@@ -302,7 +317,7 @@ def build_service(settings: Settings) -> RagService:
         query_prefix=settings.embedding_query_prefix,
         passage_prefix=settings.embedding_passage_prefix,
     )
-    index = load_index(settings.index_backend, settings.index_dir)
+    store = create_store(settings)
     llm = build_llm_client(
         settings.llm_provider,
         settings.llm_api_key(),
@@ -311,4 +326,4 @@ def build_service(settings: Settings) -> RagService:
         settings.llm_max_tokens,
         settings.llm_timeout_s,
     )
-    return RagService(settings, embedder, index, llm)
+    return RagService(settings, embedder, store, llm)

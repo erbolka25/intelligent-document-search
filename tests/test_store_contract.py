@@ -22,27 +22,30 @@ def _memory_store(tmp_path):
     return MemoryStore(create_index("numpy"), tmp_path / "index")
 
 
-def _postgres_store(tmp_path):
+@pytest.fixture(scope="session")
+def pg_store():
+    """One store (and connection pool) for the whole run; migrations applied once."""
     url = os.environ.get("TEST_DATABASE_URL")
     if not url:
         pytest.skip("TEST_DATABASE_URL is not set")
     from document_search.storage.pgvector import PgVectorStore
 
-    store = PgVectorStore(url, create_schema=True)
-    store.clear()
-    return store
-
-
-BACKENDS = {"memory": _memory_store, "postgres": _postgres_store}
-
-
-@pytest.fixture(params=list(BACKENDS))
-def store(request, tmp_path):
-    store = BACKENDS[request.param](tmp_path)
-    store.ensure_embedder(EMBEDDER)
+    store = PgVectorStore(url, pool_size=2, create_schema=True)
     yield store
     store.clear()
     store.close()
+
+
+@pytest.fixture(params=["memory", "postgres"])
+def store(request, tmp_path):
+    if request.param == "memory":
+        store = _memory_store(tmp_path)
+    else:
+        store = request.getfixturevalue("pg_store")
+        store.clear()
+    store.ensure_embedder(EMBEDDER)
+    yield store
+    store.clear()
 
 
 EMBEDDER = HashingEmbedder(DIM)
@@ -158,6 +161,23 @@ def test_unknown_document_is_none(store):
     assert store.get_document("nope") is None
 
 
+def test_only_ready_documents_are_searched(store):
+    record = _add(store, "hr")
+    record.status = DocumentStatus.PROCESSING
+    store.save_document(record)
+    assert _search(store, "annual leave") == []
+    record.status = DocumentStatus.READY
+    store.save_document(record)
+    assert _search(store, "annual leave")
+
+
+def test_re_adding_a_document_replaces_its_chunks(store):
+    _add(store, "hr")
+    _add(store, "hr")
+    assert store.chunk_count() == 2
+    assert store.get_document("hr").total_chunks == 2
+
+
 # --- memory-store specifics ---------------------------------------------------------
 
 
@@ -184,3 +204,53 @@ def test_memory_store_derives_records_for_an_old_index(tmp_path):
     reloaded = MemoryStore(load_index("numpy", tmp_path / "index"), tmp_path / "index")
     record = reloaded.get_document("hr")
     assert (record.filename, record.status, record.total_chunks) == ("hr.txt", "ready", 2)
+
+
+# --- postgres specifics -------------------------------------------------------------
+
+
+def test_postgres_delete_cascades_to_chunks(pg_store):
+    from sqlalchemy import func, select
+
+    from document_search.db import DocumentChunkRow
+
+    pg_store.clear()
+    pg_store.ensure_embedder(EMBEDDER)
+    _add(pg_store, "hr")
+    _add(pg_store, "it")
+    count = select(func.count()).select_from(DocumentChunkRow)
+    assert pg_store.delete_document("hr")
+    with pg_store.engine.connect() as conn:
+        assert conn.scalar(count.where(DocumentChunkRow.document_id == "hr")) == 0
+        assert conn.scalar(count) == 2
+    pg_store.clear()
+
+
+def test_postgres_re_embeds_when_the_model_changes(pg_store):
+    from document_search.db import StoreMeta
+
+    pg_store.clear()
+    pg_store.ensure_embedder(EMBEDDER)
+    _add(pg_store, "hr")
+
+    class OtherModel(HashingEmbedder):
+        @property
+        def identity(self):
+            return {**super().identity, "model": "other-768"}
+
+        def _vector(self, text):  # different, but still comparable to its own queries
+            return super()._vector(text[::-1])
+
+    other = OtherModel(DIM)
+    pg_store.ensure_embedder(other)
+    with pg_store._session() as session:
+        assert session.get(StoreMeta, "embedding").value["model"] == "other-768"
+    top = pg_store.search(other.embed_query("annual leave is 28 calendar days."), 1)[0]
+    assert top.score > 0.999  # vectors were rebuilt with the new model
+    pg_store.ensure_embedder(EMBEDDER)  # and back, for the other tests
+    pg_store.clear()
+
+
+def test_postgres_rejects_a_model_with_another_dimension(pg_store):
+    with pytest.raises(ValueError, match="vector\\(768\\)"):
+        pg_store.ensure_embedder(HashingEmbedder(256))
