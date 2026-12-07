@@ -52,3 +52,38 @@ def test_russian_has_no_false_kyrgyz(question):
 )
 def test_english(question):
     assert detect_language(question) == "English"
+
+
+# Regression: inputs the LLM evaluation (docs/EVALUATION.md, PR #3) saw detected as Russian.
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Иш куну саат канчада башталат?",  # stem + case suffix: канча-да
+        "Тушку тамакка компенсация беришеби?",  # question particle -би
+        "Ооба, кызматкерлер англис тили боюнча сабактарды акысыз катыша алышат.",
+        "Берилген документтерде бул тууралуу маалымат камтылган эмес.",
+        "Берилген документтерде бул суроого жооп жок.",
+        "Эмнеге маалыматты бербейсиз?",
+        "Кайсыга кайрылсам болот?",
+        "Кечинде келесизби?",
+    ],
+)
+def test_kyrgyz_stems_and_particles(text):
+    assert detect_language(text) == "Kyrgyz"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Во сколько начинается рабочий день?",
+        "Положена ли компенсация за обед?",
+        "Да, сотрудники могут бесплатно посещать занятия по английскому языку.",
+        "В предоставленных документах нет информации об этом.",
+        "Чтобы сдать пробу, возьмите особую справку и рыбы для кошки.",
+        "Арабы и грибы были слабы после борьбы, судьбы и службы.",
+        "Мы получили ответ на вопрос о сроках поставки.",
+        "Коллеги из отдела кадров ответили, что информации нет.",
+    ],
+)
+def test_ordinary_russian_stays_russian(text):
+    assert detect_language(text) == "Russian"

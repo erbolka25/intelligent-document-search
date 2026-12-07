@@ -55,8 +55,29 @@ KYRGYZ_COMMON_WORDS = (
     "сиздин",
     "кечиресиз",
     "жардам",
+    "ооба",
+    "боюнча",
+    "берилген",
+    "тууралуу",
+    "эмес",
+    "жооп",
 )
-_KYRGYZ_WORD = re.compile(rf"\b(?:{'|'.join(KYRGYZ_COMMON_WORDS)})\b", re.IGNORECASE)
+# Kyrgyz stems that take case/plural suffixes ("канчада", "маалыматты", "эмнеге").
+# A stem only counts with one of these suffixes, so "Канчаловский" stays Russian.
+KYRGYZ_STEMS = ("канча", "кайда", "эмне", "кайсы", "кандай", "маалымат", "суроо", "жооп")
+_KYRGYZ_SUFFIX = (
+    r"(?:[дт][аоеы]н?|[гк][аоеу]|н[аы]н?|[дтн][ыиу]н?|ны|ни|лар|лер|дар|дер|тар|тер"
+    r"|лык|лик|сы|си|чы|чи|нчы|бы|би|бу)"
+)
+# Yes/no particle -бы/-би/-бу/-бү on Kyrgyz verb and polite forms ("беришеби",
+# "келеби", "аласызбы"); these endings do not occur on common Russian words.
+_KYRGYZ_QUESTION = r"[а-яё]{2,}(?:еби|сызбы|сизби|бызбы|бизби|шабы|шубу)"
+_KYRGYZ_WORD = re.compile(
+    rf"\b(?:{'|'.join(KYRGYZ_COMMON_WORDS)}"
+    rf"|(?:{'|'.join(KYRGYZ_STEMS)}){_KYRGYZ_SUFFIX}{{1,2}}"
+    rf"|{_KYRGYZ_QUESTION})\b",
+    re.IGNORECASE,
+)
 
 
 def detect_language(text: str) -> str | None:
