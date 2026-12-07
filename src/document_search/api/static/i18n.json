@@ -98,7 +98,9 @@
       "bad_request": "Не удалось прочитать запрос. Проверьте, что тело запроса — JSON в кодировке UTF-8.",
       "validation_error": "Проверьте введённые данные и попробуйте снова.",
       "internal_error": "Что-то пошло не так на нашей стороне. Код: {request_id}.",
-      "embedding_unavailable": "Поиск временно недоступен: не удалось обработать текст. Повторите позже."
+      "embedding_unavailable": "Поиск временно недоступен: не удалось обработать текст. Повторите позже.",
+      "document_not_ready": "Документ ещё не готов (статус: {doc_status}).",
+      "interrupted": "Обработка была прервана. Загрузите файл ещё раз."
     },
     "notices": {
       "llm_disabled": "Ответы ИИ отключены. Показаны наиболее подходящие фрагменты.",
@@ -212,7 +214,9 @@
       "bad_request": "The request could not be read. Check that the body is valid UTF-8 JSON.",
       "validation_error": "Please check the input and try again.",
       "internal_error": "Something went wrong on our side. Reference: {request_id}.",
-      "embedding_unavailable": "Search is temporarily unavailable: the text could not be processed. Try again later."
+      "embedding_unavailable": "Search is temporarily unavailable: the text could not be processed. Try again later.",
+      "document_not_ready": "The document is not ready yet (status: {doc_status}).",
+      "interrupted": "Processing was interrupted. Upload the file again."
     },
     "notices": {
       "llm_disabled": "AI answers are turned off. Showing the most relevant passages instead.",

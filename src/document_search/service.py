@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import threading
 from dataclasses import dataclass, field
+from datetime import timedelta
 from pathlib import Path
 from typing import Literal
 
@@ -15,7 +16,12 @@ from document_search.generation import (
     build_llm_client,
     generate_answer,
 )
-from document_search.ingestion import compute_doc_id, file_extension, ingest_document
+from document_search.ingestion import (
+    IngestionError,
+    compute_doc_id,
+    file_extension,
+    ingest_document,
+)
 from document_search.language import detect_language_code
 from document_search.retrieval import (
     BaseEmbedder,
@@ -30,6 +36,7 @@ from document_search.storage import (
     DocumentStore,
     EmbeddingError,
     MemoryStore,
+    utc_now,
 )
 
 logger = logging.getLogger(__name__)
@@ -38,6 +45,8 @@ logger = logging.getLogger(__name__)
 class DocumentLimitError(RuntimeError):
     """The index already holds the maximum number of documents."""
 
+
+_IN_PROGRESS = (DocumentStatus.UPLOADED, DocumentStatus.PROCESSING)
 
 __all__ = [
     "AddResult",
@@ -89,6 +98,22 @@ class RagService:
         # One process, one writer: the lock keeps vectors and document records in sync.
         self._lock = threading.RLock()
         self.store.ensure_embedder(embedder)
+        self._recover_interrupted()
+
+    def _recover_interrupted(self) -> None:
+        """Fail uploads whose processing was cut off (e.g. by a restart).
+
+        The file store has one process, so anything unfinished at startup was cut off.
+        A shared database may have other processes working, so only uploads untouched
+        for PROCESSING_TIMEOUT_S count as cut off."""
+        single_process = isinstance(self.store, MemoryStore)
+        cutoff = utc_now() - timedelta(seconds=self.settings.processing_timeout_s)
+        for record in self.store.list_documents():
+            if record.status not in _IN_PROGRESS:
+                continue
+            if single_process or record.updated_at is None or record.updated_at < cutoff:
+                logger.warning("Upload %s was interrupted; marking it failed", record.doc_id)
+                self._mark_failed(record, "interrupted")
 
     @property
     def index(self) -> BaseVectorIndex:
@@ -97,40 +122,41 @@ class RagService:
             raise AttributeError("index exists only with the file storage backend")  # noqa: TRY004
         return self.store.index
 
+    def _active_count(self, exclude: str | None = None) -> int:
+        """Documents that are ready or on their way there (they count toward the limit)."""
+        return sum(
+            1
+            for r in self.store.list_documents()
+            if r.status != DocumentStatus.FAILED and r.doc_id != exclude
+        )
+
     def _ready_count(self) -> int:
         return len(self.store.list_documents(DocumentStatus.READY))
 
-    def add_document(self, data: bytes, filename: str) -> AddResult:
+    def _is_stale(self, record: DocumentRecord) -> bool:
+        cutoff = utc_now() - timedelta(seconds=self.settings.processing_timeout_s)
+        return record.updated_at is None or record.updated_at < cutoff
+
+    # --- upload pipeline: uploaded -> processing -> ready | failed ------------------
+    def register_upload(self, data: bytes, filename: str) -> tuple[DocumentRecord, bool]:
+        """Store the file and an "uploaded" record; (record, True) if it needs processing.
+
+        A file that is already ready, or being processed, is returned with False. A file
+        whose earlier upload failed is accepted again."""
         doc_id = compute_doc_id(data)
         with self._lock:
             existing = self.store.get_document(doc_id)
-            if existing is not None and existing.status == DocumentStatus.READY:
-                return AddResult(doc_id, existing.filename, existing.total_chunks, duplicate=True)
-            if self._ready_count() >= self.settings.max_documents:
+            if existing is not None:
+                if existing.status == DocumentStatus.READY:
+                    return existing, False
+                if existing.status in _IN_PROGRESS and not self._is_stale(existing):
+                    return existing, False
+            if self._active_count(exclude=doc_id) >= self.settings.max_documents:
                 raise DocumentLimitError(
                     f"Limit of {self.settings.max_documents} documents reached."
                 )
-
-        ingested = ingest_document(
-            data,
-            filename,
-            max_chars=self.settings.chunk_max_chars,
-            overlap_chars=self.settings.chunk_overlap_chars,
-            max_docx_uncompressed_bytes=self.settings.max_docx_uncompressed_mb * 1024 * 1024,
-            max_pdf_pages=self.settings.max_pdf_pages,
-        )
-        chunks = ingested.chunks
-        try:
-            vectors = self.embedder.embed_documents([c.text for c in chunks])
-        except Exception as exc:
-            logger.exception("Embedding %s failed", filename)
-            raise EmbeddingError("The embedding model failed.") from exc
-
-        with self._lock:
-            existing = self.store.get_document(doc_id)
-            if existing is not None and existing.status == DocumentStatus.READY:
-                return AddResult(doc_id, filename, len(chunks), duplicate=True)  # concurrent
             upload_path = self._upload_path(doc_id, filename)
+            upload_path.write_bytes(data)
             record = DocumentRecord(
                 doc_id,
                 filename,
@@ -138,21 +164,86 @@ class RagService:
                 mime_type=mime_type_for(filename),
                 file_size=len(data),
                 storage_path=upload_path.name,
-                language=document_language(chunks),
-                status=DocumentStatus.READY,
-                total_pages=ingested_pages(chunks),
-                total_chunks=len(chunks),
+                status=DocumentStatus.UPLOADED,
+                created_at=existing.created_at if existing else utc_now(),
             )
             try:
-                upload_path.write_bytes(data)
-                self.store.add_document(record, chunks, vectors)
+                self.store.save_document(record)
             except Exception:
-                # The store rolled its own part back; the uploaded file goes too.
-                logger.exception("Indexing %s failed; rolling back", filename)
                 upload_path.unlink(missing_ok=True)
                 raise
-        logger.info("Indexed %s (doc_id=%s, %d chunks)", filename, doc_id, len(chunks))
-        return AddResult(doc_id, filename, len(chunks), False, ingested.skipped_pages)
+        logger.info("Registered upload %s (doc_id=%s)", filename, doc_id)
+        return record, True
+
+    def process_document(self, doc_id: str) -> tuple[DocumentRecord, list[int]]:
+        """Parse, chunk, embed and index a registered upload.
+
+        Returns the ready record and the PDF pages that could not be read. On failure the
+        record turns "failed" with ``processing_error`` set to a stable code, the stored
+        file is removed, and the original exception is re-raised."""
+        record = self.store.get_document(doc_id)
+        if record is None or record.storage_path is None:
+            raise KeyError(doc_id)
+        record.status = DocumentStatus.PROCESSING
+        self.store.save_document(record)
+        try:
+            data = (self.settings.upload_dir / record.storage_path).read_bytes()
+            ingested = ingest_document(
+                data,
+                record.filename,
+                max_chars=self.settings.chunk_max_chars,
+                overlap_chars=self.settings.chunk_overlap_chars,
+                max_docx_uncompressed_bytes=self.settings.max_docx_uncompressed_mb * 1024 * 1024,
+                max_pdf_pages=self.settings.max_pdf_pages,
+            )
+            chunks = ingested.chunks
+            try:
+                vectors = self.embedder.embed_documents([c.text for c in chunks])
+            except Exception as exc:
+                logger.exception("Embedding %s failed", record.filename)
+                raise EmbeddingError("The embedding model failed.") from exc
+            record.status = DocumentStatus.READY
+            record.language = document_language(chunks)
+            record.total_pages = ingested_pages(chunks)
+            record.total_chunks = len(chunks)
+            record.processing_error = None
+            with self._lock:
+                self.store.add_document(record, chunks, vectors)
+        except Exception as exc:
+            if isinstance(exc, IngestionError):
+                code = exc.code
+            elif isinstance(exc, EmbeddingError):
+                code = "embedding_unavailable"
+            else:
+                logger.exception("Indexing %s failed; rolling back", record.filename)
+                code = "internal_error"
+            self._mark_failed(record, code)
+            raise
+        logger.info(
+            "Indexed %s (doc_id=%s, %d chunks)", record.filename, doc_id, record.total_chunks
+        )
+        return record, ingested.skipped_pages
+
+    def _mark_failed(self, record: DocumentRecord, code: str) -> None:
+        """Best effort: a failure to record the failure must not hide the original error."""
+        if record.storage_path:
+            (self.settings.upload_dir / record.storage_path).unlink(missing_ok=True)
+        record.status = DocumentStatus.FAILED
+        record.processing_error = code
+        record.storage_path = None
+        record.total_chunks = 0
+        try:
+            self.store.save_document(record)
+        except Exception:
+            logger.exception("Could not mark %s as failed", record.doc_id)
+
+    def add_document(self, data: bytes, filename: str) -> AddResult:
+        """Register and process an upload in one call (the legacy POST /documents)."""
+        record, needs_processing = self.register_upload(data, filename)
+        if not needs_processing:
+            return AddResult(record.doc_id, record.filename, record.total_chunks, duplicate=True)
+        record, skipped_pages = self.process_document(record.doc_id)
+        return AddResult(record.doc_id, record.filename, record.total_chunks, False, skipped_pages)
 
     def _upload_path(self, doc_id: str, filename: str) -> Path:
         # Stored under a content-derived name: user input never reaches the path.

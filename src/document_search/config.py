@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     # postgresql://user:password@host/db?sslmode=require (Neon shows it in this form).
     database_url: SecretStr | None = None
     db_pool_size: int = 5
+    # An upload still "uploaded"/"processing" after this long counts as interrupted.
+    processing_timeout_s: int = 900
 
     # Ingestion
     max_upload_mb: int = 10
