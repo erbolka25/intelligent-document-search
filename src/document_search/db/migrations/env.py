@@ -19,7 +19,9 @@ def _database_url() -> str:
         secret = Settings().database_url
         url = secret.get_secret_value() if secret else ""
     if not url:
-        raise RuntimeError("DATABASE_URL is not set (see README, 'PostgreSQL storage').")
+        raise RuntimeError(
+            "DATABASE_URL is not set (see docs/CONFIGURATION.md, 'PostgreSQL storage')."
+        )
     return url
 
 

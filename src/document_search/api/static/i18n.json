@@ -25,7 +25,7 @@
       },
       "upload": {
         "heading": "1. Загрузите документы",
-        "drop": "Перетащите сюда файлы .txt или .pdf или нажмите, чтобы выбрать",
+        "drop": "Перетащите сюда файлы .txt, .md, .pdf или .docx или нажмите, чтобы выбрать",
         "uploading": "Загружаю {name}…",
         "indexed": "{name}: проиндексирован, фрагментов: {chunks}",
         "duplicate": "{name}: уже в индексе (фрагментов: {chunks})",
@@ -34,7 +34,8 @@
         "chunks_short": "фрагментов: {n}",
         "delete": "Удалить {name}",
         "delete_confirm": "Удалить «{name}» из индекса?",
-        "deleted": "{name}: удалён"
+        "deleted": "{name}: удалён",
+        "status": {"uploaded": "загружен", "processing": "обрабатывается", "ready": "готов", "failed": "ошибка"}
       },
       "query": {
         "tab_ask": "Задать вопрос",
@@ -141,7 +142,7 @@
       },
       "upload": {
         "heading": "1. Upload documents",
-        "drop": "Drop .txt or .pdf files here, or click to choose",
+        "drop": "Drop .txt, .md, .pdf or .docx files here, or click to choose",
         "uploading": "Uploading {name}…",
         "indexed": "{name}: indexed, chunks: {chunks}",
         "duplicate": "{name}: already indexed (chunks: {chunks})",
@@ -150,7 +151,8 @@
         "chunks_short": "chunks: {n}",
         "delete": "Delete {name}",
         "delete_confirm": "Remove “{name}” from the index?",
-        "deleted": "{name}: deleted"
+        "deleted": "{name}: deleted",
+        "status": {"uploaded": "uploaded", "processing": "processing", "ready": "ready", "failed": "failed"}
       },
       "query": {
         "tab_ask": "Ask a question",

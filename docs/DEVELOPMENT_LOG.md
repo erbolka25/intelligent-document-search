@@ -137,3 +137,36 @@ Branch `documind/task7-ingestion`, cut from `origin/main` and independent of the
   - KY question → "Жыл сайынкы акы төлөнүүчү өргүү 28 календардык күндү түзөт [1]." (89.7 s on the free tier). Each answer cited its own document (score 0.86).
   - Deleting the Kyrgyz document removed its 4 chunks (0 left, checked in SQL), and its URL then returned 404. The Russian document stays in the database as a sample.
 - **Tests:** 497 passed with `TEST_DATABASE_URL` set (484 passed + 13 skipped without it). `ruff check .` and `ruff format --check .` are clean.
+
+## 2026-12-08 — Session C: demo recording, portfolio README, repo identity
+
+- **Cleanup.** Deleted the closed PR #4's branch and the merged remote branches (`phase0-audit`, `task6-llm-eval`, `task7-ingestion`, `session-b`). Only `main` remains on `origin`. Removed the Session B end-to-end sample from the main Neon database, so it starts empty.
+- **Commit `a0e0e13`: automated demo.**
+  - `scripts/record_demo.py` starts the app with `STORAGE_BACKEND=postgres` on Neon, a temporary password and a temporary `DATA_DIR`. It drives Chromium with Playwright at 1280×720 and shows a visible cursor:
+    - sign-in;
+    - uploads of `komandirovki.txt` (ru), `otpusk_i_rabochee_vremya_ky.txt` (ky) and a PDF without a text layer, which ends up `failed` with `no_text`;
+    - a Russian question, with a click on its citation;
+    - a Kyrgyz question about the Russian document, answered in Kyrgyz ("…суткалык акы күнүнө 3 500 сомду түзөт [2]");
+    - an out-of-scope question, which is refused;
+    - the switch to English.
+  - Model loading and LLM waits are cut with ffmpeg. The outputs:
+    - `docs/demo/demo.mp4`: 1.7 MB, 51 s.
+    - `docs/demo/demo.gif`: 5.2 MB, 960 px, 8 fps.
+    - Four screenshots: `answer_with_citations.png`, `kyrgyz_answer.png`, `refusal.png`, `documents.png`.
+  - The script refuses to run against a non-empty store and deletes exactly the documents it uploaded, by content hash. Afterwards the main database again held 0 documents and 0 chunks.
+  - Dry runs used `--no-llm`. The final take used **3 Gemini calls**.
+  - The UI's document list now comes from `/api/v1/documents` and shows status, language, and either the chunk count or the failure reason.
+- **Commit `90b7dec`: documentation.**
+  - The README is now a portfolio front page:
+    - demo GIF, problem and audience;
+    - key results taken from EVALUATION.md;
+    - a Mermaid architecture diagram;
+    - how retrieval and citations work, and why pgvector and e5-base;
+    - quick start, testing, limitations and roadmap.
+  - The reference parts moved to `docs/API.md` and `docs/CONFIGURATION.md`.
+  - New docs: `PRODUCT_SPECIFICATION.md`, `ROADMAP.md`, `RAG_METHODOLOGY.md`.
+  - **Docker image not re-verified.** Docker Desktop is installed, but its engine did not start in this session.
+- **Commit `61a1d2c`: identity.**
+  - The distribution is renamed `documind-kg`. It was the misspelled `inteligent-document-searcher`. The editable install was redone and the stale egg-info removed.
+  - The GitHub repository is now **erbolka25/documind-kg**, with a description and topics (rag, pgvector, fastapi, multilingual, kyrgyz, llm, retrieval-augmented-generation, python).
+- **Tests:** 497 passed with `TEST_DATABASE_URL` set. `ruff check .` and `ruff format --check .` are clean.
