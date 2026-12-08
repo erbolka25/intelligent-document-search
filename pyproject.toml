@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "inteligent-document-searcher"
+name = "documind-kg"
 requires-python = ">=3.12"
-description = "it is a RAG project that help search documents and work with them"
+description = "Multilingual (Kyrgyz, Russian, English) RAG over company documents with cited answers, refusals and PostgreSQL + pgvector storage"
 version = "0.1.0"
 readme = "README.md"
 dependencies = [

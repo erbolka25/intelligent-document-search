@@ -2,7 +2,7 @@
 
 **Ask your company's documents a question in Kyrgyz, Russian or English, and get a short answer that cites its sources, or an honest "the documents don't say".**
 
-[![CI](https://github.com/erbolka25/intelligent-document-search/actions/workflows/ci.yml/badge.svg)](https://github.com/erbolka25/intelligent-document-search/actions/workflows/ci.yml)
+[![CI](https://github.com/erbolka25/documind-kg/actions/workflows/ci.yml/badge.svg)](https://github.com/erbolka25/documind-kg/actions/workflows/ci.yml)
 
 ![DocuMind KG demo: upload, a Russian answer with a citation, a Kyrgyz question about a Russian document answered in Kyrgyz, a refusal, and the switch to English](docs/demo/demo.gif)
 
