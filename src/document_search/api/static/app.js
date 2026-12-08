@@ -8,7 +8,7 @@ function message(kind, text) { return el("div", { class: `msg ${kind}` }, text);
 // --- status and document list --------------------------------------------------
 async function refreshStatus() {
   try {
-    const [stats, docs] = await Promise.all([api("/stats"), api("/documents")]);
+    const [stats, docs] = await Promise.all([api("/stats"), api("/api/v1/documents")]);
     $("status").replaceChildren(
       el("span", { class: "pill" }, t("ui.status.documents", { n: stats.documents })),
       el("span", { class: "pill" }, t("ui.status.chunks", { n: stats.chunks })),
@@ -31,8 +31,16 @@ function renderDocuments(docs) {
     const label = t("ui.upload.delete", { name: d.filename });
     const remove = el("button", { class: "icon-btn", type: "button", title: label, "aria-label": label }, "×");
     remove.addEventListener("click", () => deleteDocument(d, remove));
-    return el("li", {}, el("span", { class: "name" }, d.filename), " ",
-      el("span", { class: "count" }, t("ui.upload.chunks_short", { n: d.chunks })), remove);
+    // Status from API v1: uploaded -> processing -> ready | failed (with the reason).
+    const status = el("span", { class: `badge ${d.status}`, title: d.processing_error_message || "" },
+      t(`ui.upload.status.${d.status}`));
+    const details = d.status === "ready"
+      ? t("ui.upload.chunks_short", { n: d.total_chunks })
+      : (d.processing_error_message || "");
+    const parts = [el("span", { class: "name" }, d.filename), status];
+    if (d.language) parts.push(el("span", { class: "lang" }, d.language.toUpperCase()));
+    if (details) parts.push(el("span", { class: "count" }, details));
+    return el("li", { class: d.status }, ...parts, remove);
   }));
 }
 
@@ -41,7 +49,7 @@ async function deleteDocument(doc, button) {
   button.disabled = true;
   const box = $("uploadMsg");
   try {
-    await api(`/documents/${encodeURIComponent(doc.doc_id)}`, { method: "DELETE" });
+    await api(`/api/v1/documents/${encodeURIComponent(doc.id)}`, { method: "DELETE" });
     box.replaceChildren(message("ok", t("ui.upload.deleted", { name: doc.filename })));
     // Old results may cite the removed document.
     lastOutput = null;

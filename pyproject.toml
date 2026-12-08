@@ -36,6 +36,11 @@ dev = [
     "black",
     "httpx",
 ]
+# scripts/record_demo.py: then `python -m playwright install chromium`
+demo = [
+    "playwright>=1.45",
+    "imageio-ffmpeg>=0.5",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

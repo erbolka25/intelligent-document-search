@@ -63,6 +63,12 @@
   .docs li.empty { background: none; color: var(--muted); padding-left: 0; }
   .docs .name { overflow-wrap: anywhere; }
   .docs .count { color: var(--muted); white-space: nowrap; }
+  .docs li.failed { background: var(--err-soft); }
+  .docs .lang { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
+  .badge { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+  .badge.ready { color: var(--ok); background: var(--ok-soft); }
+  .badge.uploaded, .badge.processing { color: var(--warn); background: var(--warn-soft); }
+  .badge.failed { color: var(--err); background: var(--card); }
   .icon-btn {
     border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; width: 26px; height: 26px;
     border-radius: 6px; cursor: pointer; flex: none;
